@@ -258,7 +258,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.marshallz.gram;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marshallz.unscroll;
 				PRODUCT_NAME = Gram;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
@@ -279,7 +279,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.marshallz.gram;
+				PRODUCT_BUNDLE_IDENTIFIER = com.marshallz.unscroll;
 				PRODUCT_NAME = Gram;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;

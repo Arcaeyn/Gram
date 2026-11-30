@@ -39,8 +39,8 @@ struct SettingsView: View {
                     Text("Screen time")
                 } footer: {
                     Text(timer.limitScope == .day && timer.limitMinutes > 0
-                         ? "Today's total resets at midnight. Once it passes the limit, Gram stops playback and stays locked until midnight."
-                         : "Today's total resets at midnight. When one session passes the limit, Gram stops playback and stays locked for the lockout time. Being away for 5 minutes starts a new session.")
+                         ? "Today's total resets at midnight. Once it passes the limit, Unscroll stops playback and stays locked until midnight."
+                         : "Today's total resets at midnight. When one session passes the limit, Unscroll stops playback and stays locked for the lockout time. Being away for 5 minutes starts a new session.")
                 }
 
                 Section {
@@ -92,7 +92,7 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("Gram is an independent app and isn\u{2019}t affiliated with, endorsed by or sponsored by Instagram or Meta. Your Instagram account is managed by Instagram; deleting it opens Instagram\u{2019}s own page. Gram itself keeps no account and collects no data.")
+                    Text("Unscroll is an independent app and isn\u{2019}t affiliated with, endorsed by or sponsored by Instagram or Meta. Your Instagram account is managed by Instagram; deleting it opens Instagram\u{2019}s own page. Unscroll itself keeps no account and collects no data.")
                 }
             }
             .navigationTitle("Settings")

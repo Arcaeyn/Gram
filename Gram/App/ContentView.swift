@@ -95,6 +95,10 @@ struct ContentView: View {
                 showWelcome = true
             }
             consumeQuickAction()
+            #if DEBUG
+            // -showSettings opens Settings on launch (for screenshots).
+            if ProcessInfo.processInfo.arguments.contains("-showSettings") { browser.showSettings = true }
+            #endif
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -219,7 +223,7 @@ private struct WelcomeView: View {
             Spacer()
             Text("Just your people.")
                 .font(.system(size: 32, weight: .bold))
-            Text("Instagram without the endless scroll.")
+            Text("Your friends, minus the endless scroll.")
                 .font(.system(size: 17))
                 .foregroundStyle(.secondary)
                 .padding(.top, 6)
@@ -228,7 +232,7 @@ private struct WelcomeView: View {
                 row("person.2.fill", "Your people only", "Posts from people you follow. No suggested posts or ads.")
                 row("circle.dashed", "Stories & messages", "Everything you actually open the app for.")
                 row("play.slash.fill", "No Reels tab", "Reels a friend sends you still open, one at a time, with no swiping to the next.")
-                row("timer", "Screen time", "Today's time shows at the top. After a 10-minute session, Gram locks for a while. You can change this.")
+                row("timer", "Screen time", "Today's time shows at the top. After a 10-minute session, Unscroll locks for a while. You can change this.")
                 row("gearshape.fill", "Settings", "Tap the timer at the top.")
             }
             .padding(.top, 36)
@@ -243,7 +247,7 @@ private struct WelcomeView: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.roundedRectangle(radius: 12))
 
-            Text("You sign in on Instagram's own page. Your password never touches this app. Gram isn\u{2019}t affiliated with Instagram or Meta.")
+            Text("You sign in on Instagram's own page. Your password never touches this app. Unscroll isn\u{2019}t affiliated with Instagram or Meta.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
