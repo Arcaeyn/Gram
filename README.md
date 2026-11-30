@@ -33,7 +33,7 @@ Two scripts are injected into every page before Instagram's own code runs:
 
 ## Run it on your iPhone
 
-1. Open `Gram.xcodeproj` in Xcode.
+1. Open `Unscroll.xcodeproj` in Xcode.
 2. Select the **Unscroll** target → **Signing & Capabilities** → choose your **Team** (a free Apple ID works). Change the bundle ID if Xcode says it's taken.
 3. Select your iPhone and press **Run**. First time only: trust your developer certificate in Settings → General → VPN & Device Management.
 

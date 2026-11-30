@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const res = (n) => fs.readFileSync(path.join(__dirname, '../Gram/Resources', n), 'utf8');
+const res = (n) => fs.readFileSync(path.join(__dirname, '../Unscroll/Resources', n), 'utf8');
 const filterSource = process.argv[2] ? fs.readFileSync(process.argv[2], 'utf8') : res('filter.js');
 const config = { followingFeed: false, hideSuggested: true, hideAds: true, hideFeedReels: true, allowDMReels: true, blockExplore: true, hideAppBanners: true };
 
@@ -19,10 +19,10 @@ function run(withFilter) {
   const dom = new JSDOM(`<!doctype html><html><head></head><body><main role="main"><div id="feed">${feed}</div></main></body></html>`,
     { url: 'https://www.instagram.com/', runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
   const { window } = dom;
-  window.webkit = { messageHandlers: { gram: { postMessage() {} } } };
+  window.webkit = { messageHandlers: { unscroll: { postMessage() {} } } };
   if (withFilter) {
     window.eval(res('rules.js'));
-    window.eval(filterSource.replace('__GRAM_CONFIG__', JSON.stringify(config)));
+    window.eval(filterSource.replace('__UNSCROLL_CONFIG__', JSON.stringify(config)));
   }
   return new Promise((resolve) => {
     const start = process.cpuUsage();

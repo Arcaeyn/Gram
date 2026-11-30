@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 @main
-struct GramApp: App {
+struct UnscrollApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var settings = FilterSettings()
 
@@ -17,7 +17,7 @@ struct GramApp: App {
 @Observable
 final class QuickActions {
     static let shared = QuickActions()
-    static let settingsType = "com.marshallz.gram.settings"
+    static let settingsType = "com.marshallz.unscroll.settings"
     var pending: String?
 }
 

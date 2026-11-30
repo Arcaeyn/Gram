@@ -6,7 +6,7 @@ const path = require('path');
 const assert = require('assert');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const read = (name) => fs.readFileSync(path.join(__dirname, '../Gram/Resources', name), 'utf8');
+const read = (name) => fs.readFileSync(path.join(__dirname, '../Unscroll/Resources', name), 'utf8');
 const config = { followingFeed: false, hideSuggested: true, hideAds: true, hideFeedReels: true, allowDMReels: true, blockExplore: true, hideAppBanners: true };
 
 const dom = new JSDOM('<!doctype html><html><head></head><body><main role="main"><div id="feed"></div></main></body></html>', {
@@ -14,11 +14,11 @@ const dom = new JSDOM('<!doctype html><html><head></head><body><main role="main"
 });
 const { window } = dom;
 const doc = window.document;
-window.webkit = { messageHandlers: { gram: { postMessage: () => {} } } };
+window.webkit = { messageHandlers: { unscroll: { postMessage: () => {} } } };
 const scrolls = [];
 window.scrollBy = (x, y) => scrolls.push(y);
 window.eval(read('rules.js'));
-window.eval(read('filter.js').replace('__GRAM_CONFIG__', JSON.stringify(config)));
+window.eval(read('filter.js').replace('__UNSCROLL_CONFIG__', JSON.stringify(config)));
 
 const feed = doc.getElementById('feed');
 const article = (id, user, post, extra = '') => {
@@ -38,17 +38,17 @@ const ok = (name) => { passed++; console.log('✓', name); };
   feed.appendChild(article('only1', 'stranger9', 'Z1', '<div role="button">Follow</div>'));
   feed.appendChild(article('only2', 'stranger8', 'Z2', '<div role="button">Follow</div>'));
   await new Promise((r) => setTimeout(r, 300));
-  assert.ok(doc.getElementById('gram-empty'), 'an empty Home says why');
+  assert.ok(doc.getElementById('unscroll-empty'), 'an empty Home says why');
   ok('Home with only suggestions explains itself instead of going blank');
 
   feed.appendChild(article('friend', 'friend', 'F1'));
   feed.appendChild(article('stranger', 'stranger', 'S1', '<div role="button">Follow</div>'));
   await microtask(); // the observer has run; the 120 ms cleanup pass has not
-  assert.equal(doc.getElementById('stranger').classList.contains('gram-hidden'), true);
-  assert.equal(doc.getElementById('friend').classList.contains('gram-hidden'), false);
+  assert.equal(doc.getElementById('stranger').classList.contains('unscroll-hidden'), true);
+  assert.equal(doc.getElementById('friend').classList.contains('unscroll-hidden'), false);
   ok('a suggested post that loads in is hidden before it can paint');
   await new Promise((r) => setTimeout(r, 300));
-  assert.equal(doc.getElementById('gram-empty'), null, 'the note goes once a friend posts');
+  assert.equal(doc.getElementById('unscroll-empty'), null, 'the note goes once a friend posts');
 
   // Instagram unmounts it while it's far away and mounts a fresh copy, header not rendered yet.
   doc.getElementById('stranger').remove();
@@ -57,7 +57,7 @@ const ok = (name) => { passed++; console.log('✓', name); };
   copy.innerHTML = '<a href="/p/S1/"><div></div></a>';
   feed.appendChild(copy);
   await microtask();
-  assert.equal(copy.classList.contains('gram-hidden'), true);
+  assert.equal(copy.classList.contains('unscroll-hidden'), true);
   ok('a re-rendered copy of a hidden post never shows');
 
   // A post above the viewport turns out to be an ad once its label renders.
@@ -66,11 +66,11 @@ const ok = (name) => { passed++; console.log('✓', name); };
   above.getBoundingClientRect = () => ({ top: -900, bottom: -300, height: 600, left: 0, right: 390, width: 390 });
   feed.insertBefore(above, feed.firstChild);
   await microtask();
-  assert.equal(above.classList.contains('gram-hidden'), false);
+  assert.equal(above.classList.contains('unscroll-hidden'), false);
   scrolls.length = 0;
   above.insertAdjacentHTML('afterbegin', '<header><a href="/brand/">brand</a><span>Sponsored</span></header><img>');
   await microtask();
-  assert.equal(above.classList.contains('gram-hidden'), true);
+  assert.equal(above.classList.contains('unscroll-hidden'), true);
   assert.deepEqual(scrolls, [-600], 'scroll position is kept so what you are reading does not jump');
   ok('hiding a post above you does not move the page');
 
@@ -80,7 +80,7 @@ const ok = (name) => { passed++; console.log('✓', name); };
   remount.getBoundingClientRect = () => ({ top: -900, bottom: -300, height: 600, left: 0, right: 390, width: 390 });
   feed.insertBefore(remount, feed.firstChild);
   await microtask();
-  assert.equal(remount.classList.contains('gram-hidden'), true);
+  assert.equal(remount.classList.contains('unscroll-hidden'), true);
   assert.deepEqual(scrolls, []);
   ok('a post hidden the moment it mounts above you does not scroll the page');
 
@@ -104,14 +104,14 @@ const ok = (name) => { passed++; console.log('✓', name); };
   doc.dispatchEvent(new window.Event('scroll'));
   mid.insertAdjacentHTML('afterbegin', '<header><a href="/brand2/">brand2</a><span>Sponsored</span></header><img>');
   await microtask();
-  assert.equal(mid.classList.contains('gram-hidden'), false, 'left alone while your finger is down');
+  assert.equal(mid.classList.contains('unscroll-hidden'), false, 'left alone while your finger is down');
   assert.deepEqual(scrolls, []);
   await new Promise((r) => setTimeout(r, 400));
-  assert.equal(mid.classList.contains('gram-hidden'), false, 'still left alone while touching');
+  assert.equal(mid.classList.contains('unscroll-hidden'), false, 'still left alone while touching');
   const end = new window.Event('touchend');
   doc.dispatchEvent(end);
   await new Promise((r) => setTimeout(r, 900));
-  assert.equal(mid.classList.contains('gram-hidden'), true, 'hidden once scrolling settles');
+  assert.equal(mid.classList.contains('unscroll-hidden'), true, 'hidden once scrolling settles');
   assert.deepEqual(scrolls, [-600], 'with one page adjustment');
   ok('a post above you is hidden after the scroll stops, not during it');
 

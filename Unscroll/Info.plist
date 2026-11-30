@@ -43,7 +43,7 @@
 			<key>UIApplicationShortcutItemTitle</key>
 			<string>Settings</string>
 			<key>UIApplicationShortcutItemType</key>
-			<string>com.marshallz.gram.settings</string>
+			<string>com.marshallz.unscroll.settings</string>
 		</dict>
 	</array>
 	<key>UILaunchScreen</key>

@@ -2,48 +2,48 @@
 // Runs at document start in the page's own JS world. The config placeholder below is filled in natively.
 (function () {
   'use strict';
-  if (window.__gramInstalled || !window.__gramRules) return;
-  window.__gramInstalled = true;
+  if (window.__unscrollInstalled || !window.__unscrollRules) return;
+  window.__unscrollInstalled = true;
 
-  var CFG = __GRAM_CONFIG__;
-  var R = window.__gramRules;
+  var CFG = __UNSCROLL_CONFIG__;
+  var R = window.__unscrollRules;
 
   var post = function (msg) {
-    try { window.webkit.messageHandlers.gram.postMessage(msg); } catch (e) {}
+    try { window.webkit.messageHandlers.unscroll.postMessage(msg); } catch (e) {}
   };
   var store = {
-    get: function (k) { try { return sessionStorage.getItem('gram.' + k); } catch (e) { return null; } },
+    get: function (k) { try { return sessionStorage.getItem('unscroll.' + k); } catch (e) { return null; } },
     set: function (k, v) {
-      try { v == null ? sessionStorage.removeItem('gram.' + k) : sessionStorage.setItem('gram.' + k, v); } catch (e) {}
+      try { v == null ? sessionStorage.removeItem('unscroll.' + k) : sessionStorage.setItem('unscroll.' + k, v); } catch (e) {}
     }
   };
 
   // ---------------------------------------------------------------- styles
 
   var css = [
-    '.gram-hidden { display: none !important; }',
-    'html.gram-hold body { visibility: hidden !important; }',
-    '#gram-ad-cover { position: fixed; inset: 0; z-index: 2147483647; background: #000; color: rgba(255,255,255,0.55);' +
+    '.unscroll-hidden { display: none !important; }',
+    'html.unscroll-hold body { visibility: hidden !important; }',
+    '#unscroll-ad-cover { position: fixed; inset: 0; z-index: 2147483647; background: #000; color: rgba(255,255,255,0.55);' +
       ' display: flex; align-items: center; justify-content: center; font: 600 15px -apple-system, system-ui; pointer-events: none; }',
     // Bottom tabs, evenly spaced once the Reels tab is gone.
-    '.gram-navrow { display: flex !important; justify-content: space-around !important; }',
-    '.gram-navrow > :not(.gram-hidden) { flex: 1 1 0 !important; min-width: 0 !important; display: flex !important;' +
+    '.unscroll-navrow { display: flex !important; justify-content: space-around !important; }',
+    '.unscroll-navrow > :not(.unscroll-hidden) { flex: 1 1 0 !important; min-width: 0 !important; display: flex !important;' +
       ' justify-content: center !important; align-items: center !important; }',
     // Explore grid tiles, when the grid can't be hidden as a whole.
-    'html.gram-explore main a[href^="/p/"], html.gram-explore main a[href*="/reel/"] { display: none !important; }',
+    'html.unscroll-explore main a[href^="/p/"], html.unscroll-explore main a[href*="/reel/"] { display: none !important; }',
     // Shown on Home when every post there was hidden.
-    '#gram-empty { padding: 48px 32px; text-align: center; font: 15px/1.45 -apple-system, system-ui; }',
-    '#gram-empty b { display: block; font-size: 17px; margin-bottom: 6px; }',
-    '#gram-empty span { opacity: 0.6; }',
+    '#unscroll-empty { padding: 48px 32px; text-align: center; font: 15px/1.45 -apple-system, system-ui; }',
+    '#unscroll-empty b { display: block; font-size: 17px; margin-bottom: 6px; }',
+    '#unscroll-empty span { opacity: 0.6; }',
     // A swipe-to-next-reel viewer, frozen on the reel you opened.
-    '.gram-reel-lock { overflow: hidden !important; overscroll-behavior: none !important; scroll-snap-type: none !important; }',
+    '.unscroll-reel-lock { overflow: hidden !important; overscroll-behavior: none !important; scroll-snap-type: none !important; }',
     // The Reels tab, wherever Instagram puts it.
     'a[href="/reels/"], a[href^="/reels/?"] { display: none !important; }'
   ];
   // Your username, so your own profile's Reels tab and reels stay open. Read from the page (see findMe).
-  try { CFG.me = localStorage.getItem('gram.me') || null; } catch (e) { CFG.me = null; }
+  try { CFG.me = localStorage.getItem('unscroll.me') || null; } catch (e) { CFG.me = null; }
   var style = document.createElement('style');
-  style.id = 'gram-style';
+  style.id = 'unscroll-style';
   function cssText() {
     var rules = css.slice();
     if (CFG.hideFeedReels) {
@@ -65,7 +65,7 @@
       found = location.pathname.split('/')[1];
     }
     if (!found) {
-      var links = document.querySelectorAll('nav a[href], [role="navigation"] a[href], .gram-navrow a[href]');
+      var links = document.querySelectorAll('nav a[href], [role="navigation"] a[href], .unscroll-navrow a[href]');
       for (var i = 0; i < links.length; i++) {
         var href = links[i].getAttribute('href') || '';
         if (R.isProfile(href) && links[i].querySelector('img')) { found = href.split('/')[1]; break; }
@@ -73,7 +73,7 @@
     }
     if (!found || found === CFG.me) return;
     CFG.me = found;
-    try { localStorage.setItem('gram.me', found); } catch (e) {}
+    try { localStorage.setItem('unscroll.me', found); } catch (e) {}
     style.textContent = cssText();
   }
   function attachStyle() {
@@ -103,23 +103,23 @@
     if (redirecting) return;
     if (target === location.pathname + location.search) return;
     redirecting = true;
-    document.documentElement.classList.add('gram-hold');
+    document.documentElement.classList.add('unscroll-hold');
     location.replace(target);
     // Never leave the page blank if the redirect is somehow swallowed.
     setTimeout(function () {
       redirecting = false;
-      document.documentElement.classList.remove('gram-hold');
+      document.documentElement.classList.remove('unscroll-hold');
     }, 4000);
   }
 
   function reloadHere() {
     if (redirecting) return;
     redirecting = true;
-    document.documentElement.classList.add('gram-hold');
+    document.documentElement.classList.add('unscroll-hold');
     location.reload();
     setTimeout(function () {
       redirecting = false;
-      document.documentElement.classList.remove('gram-hold');
+      document.documentElement.classList.remove('unscroll-hold');
     }, 4000);
   }
 
@@ -155,12 +155,12 @@
     var context = R.postId(path) || path;
     if (context !== lockContext) {
       lockContext = context;
-      locked.forEach(function (l) { l.el.classList.remove('gram-reel-lock'); });
+      locked.forEach(function (l) { l.el.classList.remove('unscroll-reel-lock'); });
       locked = [];
     }
     lastPath = path;
     store.set('lastPath', path);
-    document.documentElement.classList.toggle('gram-explore', !!CFG.blockExplore && R.isExploreGrid(path));
+    document.documentElement.classList.toggle('unscroll-explore', !!CFG.blockExplore && R.isExploreGrid(path));
     post({ type: 'route', path: path, tabBar: R.hasTabBar(path) });
     requestFullPass();
   }
@@ -269,13 +269,13 @@
    */
   function hideSteady(el, fresh) {
     feedChanged = true;
-    if (fresh || browserAnchors) { el.classList.add('gram-hidden'); return; }
+    if (fresh || browserAnchors) { el.classList.add('unscroll-hidden'); return; }
     var r = el.getBoundingClientRect();
-    if (r.height <= 0 || r.top >= 0) { el.classList.add('gram-hidden'); return; } // nothing above you moves
+    if (r.height <= 0 || r.top >= 0) { el.classList.add('unscroll-hidden'); return; } // nothing above you moves
     // Moving the page while it's still gliding cuts the glide short and makes it jump, skipping
     // posts. Leave it be (you've already scrolled past it) and tidy up once scrolling stops.
     if (isScrolling()) { deferred.add(el); scheduleSettle(); return; }
-    el.classList.add('gram-hidden');
+    el.classList.add('unscroll-hidden');
     var shift = r.bottom <= 0 ? r.height : -r.top;
     if (shift > 0) window.scrollBy(0, -shift);
   }
@@ -295,19 +295,19 @@
       // Measure everything first, then hide all of it and move the page once.
       var shift = 0, items = [];
       deferred.forEach(function (el) {
-        if (!el.isConnected || el.classList.contains('gram-hidden')) return;
+        if (!el.isConnected || el.classList.contains('unscroll-hidden')) return;
         var r = el.getBoundingClientRect();
         items.push(el);
         if (r.height > 0 && r.top < 0) shift += r.bottom <= 0 ? r.height : -r.top;
       });
       deferred.clear();
-      items.forEach(function (el) { el.classList.add('gram-hidden'); });
+      items.forEach(function (el) { el.classList.add('unscroll-hidden'); });
       if (shift > 0) window.scrollBy(0, -shift);
     }, SETTLE_MS);
   }
 
   function checkArticle(a, fresh) {
-    if (a.classList.contains('gram-hidden') || a.hasAttribute('data-gram-ok')) return;
+    if (a.classList.contains('unscroll-hidden') || a.hasAttribute('data-unscroll-ok')) return;
     var key = postKey(a);
     if (key && verdicts[key] === 'hide') { hideSteady(a, fresh); return; }
     if (unwantedReason(a)) {
@@ -315,7 +315,7 @@
       remember(key, 'hide');
     } else if (a.querySelector('a[href]') && a.querySelector('img, video')) {
       // Header and media are in: the verdict won't change, so skip this post from now on.
-      a.setAttribute('data-gram-ok', '');
+      a.setAttribute('data-unscroll-ok', '');
       remember(key, 'ok');
     }
   }
@@ -340,19 +340,19 @@
    * be blank. Say why instead.
    */
   function updateEmptyFeed(path) {
-    var note = document.getElementById('gram-empty');
+    var note = document.getElementById('unscroll-empty');
     var articles = path === '/' ? document.querySelectorAll('main article, [role="main"] article') : [];
     var hidden = null, visible = 0;
     for (var i = 0; i < articles.length; i++) {
-      if (articles[i].closest('.gram-hidden')) { if (!hidden) hidden = articles[i]; }
+      if (articles[i].closest('.unscroll-hidden')) { if (!hidden) hidden = articles[i]; }
       else visible++;
     }
     if (visible > 0 || !hidden) { if (note) note.remove(); return; }
-    var anchor = hidden.closest('.gram-hidden');
+    var anchor = hidden.closest('.unscroll-hidden');
     if (note && note.nextElementSibling === anchor) return;
     if (!note) {
       note = document.createElement('div');
-      note.id = 'gram-empty';
+      note.id = 'unscroll-empty';
       note.innerHTML = '<b>You\u2019re all caught up</b><span>Unscroll only shows posts from accounts you follow. ' +
         'Follow people to see their posts here.</span>';
     }
@@ -374,7 +374,7 @@
 
   /** Hide the self-contained block around a heading (e.g. the "Suggested for you" carousel). */
   function hideBlock(leaf, maxHeight) {
-    if (!leaf || leaf.closest('.gram-hidden') || leaf.closest('article')) return;
+    if (!leaf || leaf.closest('.unscroll-hidden') || leaf.closest('article')) return;
     var el = leaf;
     for (var i = 0; i < 16; i++) {
       var parent = el.parentElement;
@@ -390,11 +390,11 @@
   }
 
   function hideNavReels(scope) {
-    scope.querySelectorAll('a[href="/reels/"]:not(.gram-hidden)').forEach(function (a) {
-      a.classList.add('gram-hidden');
+    scope.querySelectorAll('a[href="/reels/"]:not(.unscroll-hidden)').forEach(function (a) {
+      a.classList.add('unscroll-hidden');
       var wrapper = a.parentElement;
       if (wrapper && wrapper.children.length === 1 && wrapper.getBoundingClientRect().width < 120) {
-        wrapper.classList.add('gram-hidden');
+        wrapper.classList.add('unscroll-hidden');
       }
     });
     centerTabBar();
@@ -414,11 +414,11 @@
       lastNavSearch = now;
       navRow = findTabBar();
       if (!navRow) return;
-      navRow.classList.add('gram-navrow');
+      navRow.classList.add('unscroll-navrow');
     }
     Array.prototype.forEach.call(navRow.children, function (slot) {
-      if (!slot.classList.contains('gram-hidden') && (slot.matches('a[href="/reels/"]') || slot.querySelector('a[href="/reels/"]'))) {
-        slot.classList.add('gram-hidden');
+      if (!slot.classList.contains('unscroll-hidden') && (slot.matches('a[href="/reels/"]') || slot.querySelector('a[href="/reels/"]'))) {
+        slot.classList.add('unscroll-hidden');
       }
     });
   }
@@ -447,7 +447,7 @@
     while (container && !container.contains(links[links.length - 1])) container = container.parentElement;
     if (!container || container.tagName === 'MAIN' || container.getAttribute('role') === 'main') return;
     if (container.querySelector('input, form, [role="search"]')) return; // shares a parent with search: the CSS fallback covers it
-    container.classList.add('gram-hidden');
+    container.classList.add('unscroll-hidden');
   }
 
   // ---------------------------------------------------------------- "get the app" prompts
@@ -456,7 +456,7 @@
 
   /** Popups: press their "Not now", then make sure they and their backdrop are gone. */
   function dismissDialog(dialog) {
-    if (dialog.closest('.gram-hidden')) return;
+    if (dialog.closest('.unscroll-hidden')) return;
     var buttons = dialog.querySelectorAll('button, [role="button"], a, [aria-label]');
     for (var i = 0; i < buttons.length; i++) {
       var label = ((buttons[i].getAttribute('aria-label') || buttons[i].textContent) || '').trim().toLowerCase();
@@ -466,14 +466,14 @@
     while (layer.parentElement && layer.parentElement !== document.body) layer = layer.parentElement;
     var isOverlay = layer.parentElement === document.body &&
       !layer.querySelector('main, [role="main"], nav, [role="navigation"], article');
-    (isOverlay ? layer : dialog).classList.add('gram-hidden');
+    (isOverlay ? layer : dialog).classList.add('unscroll-hidden');
     document.body.style.overflow = '';
     document.documentElement.style.overflow = '';
   }
 
   /** Banners: hide the banner around the text, but never climb into the page header or nav. */
   function hidePromptBanner(leaf) {
-    if (!leaf || leaf.closest('.gram-hidden') || leaf.closest('article')) return;
+    if (!leaf || leaf.closest('.unscroll-hidden') || leaf.closest('article')) return;
     var el = leaf.closest('a, button, [role="button"]') || leaf;
     for (var i = 0; i < 8; i++) {
       var parent = el.parentElement;
@@ -482,7 +482,7 @@
       if (parent.getBoundingClientRect().height > 260) break;
       el = parent;
     }
-    el.classList.add('gram-hidden');
+    el.classList.add('unscroll-hidden');
   }
 
   // ---------------------------------------------------------------- story ads
@@ -492,7 +492,7 @@
   function setAdCover(on) {
     if (on && !adCover) {
       adCover = document.createElement('div');
-      adCover.id = 'gram-ad-cover';
+      adCover.id = 'unscroll-ad-cover';
       adCover.textContent = 'Ad hidden · tap to skip';
       document.documentElement.appendChild(adCover);
     } else if (!on && adCover) {
@@ -578,7 +578,7 @@
 
   function lockViewer(el) {
     for (var i = 0; i < locked.length; i++) if (locked[i].el === el) return;
-    el.classList.add('gram-reel-lock');
+    el.classList.add('unscroll-reel-lock');
     locked.push({ el: el, top: el.scrollTop });
   }
 
@@ -586,10 +586,10 @@
     var videos = document.querySelectorAll('video');
     for (var i = 0; i < videos.length; i++) {
       var v = videos[i];
-      if (v.closest('.gram-hidden')) continue;
+      if (v.closest('.unscroll-hidden')) continue;
       var tall = isTall(v);
       for (var el = v.parentElement, depth = 0; el && depth < 20; el = el.parentElement, depth++) {
-        if (el.classList.contains('gram-reel-lock')) break;
+        if (el.classList.contains('unscroll-reel-lock')) break;
         if (!scrollsVertically(el)) continue;
         var page = el === document.documentElement || el === document.body;
         if (snapsVertically(el)) { if (tall) lockViewer(el); break; }
@@ -607,7 +607,7 @@
   function dominantVideo() {
     var best = null, bestArea = window.innerWidth * window.innerHeight * 0.35;
     document.querySelectorAll('video').forEach(function (v) {
-      if (v.closest(DIALOG_SEL) || v.closest('.gram-hidden')) return;
+      if (v.closest(DIALOG_SEL) || v.closest('.unscroll-hidden')) return;
       var r = v.getBoundingClientRect();
       var w = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
       var h = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
@@ -620,7 +620,7 @@
   function guardReelViewers() {
     if (redirecting || !document.body) return;
     // Release locks whose viewer is gone.
-    locked = locked.filter(function (l) { return l.el.isConnected && l.el.classList.contains('gram-reel-lock'); });
+    locked = locked.filter(function (l) { return l.el.isConnected && l.el.classList.contains('unscroll-reel-lock'); });
     var here = R.postId(location.pathname);
     // Home has no swipe viewer (its reels are removed), and measuring there would only slow scrolling.
     if (location.pathname !== '/') findReelViewers(!!here);
@@ -668,7 +668,7 @@
     var stack = document.elementsFromPoint(x, y);
     for (var i = 0; i < stack.length; i++) {
       var el = stack[i];
-      if (el.id === 'gram-zoom') return null;
+      if (el.id === 'unscroll-zoom') return null;
       if (el.tagName !== 'IMG' || !(el.currentSrc || el.src)) continue;
       var r = el.getBoundingClientRect();
       if (r.width < 24 || r.height < 24) continue;
@@ -685,7 +685,7 @@
     var r = img.getBoundingClientRect();
     var cs = getComputedStyle(img);
     var layer = document.createElement('div');
-    layer.id = 'gram-zoom';
+    layer.id = 'unscroll-zoom';
     layer.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:rgba(0,0,0,0);' +
       'transition:background-color .2s';
     var copy = document.createElement('img');
@@ -815,14 +815,14 @@
     var navTouched = roots.length === 1 && roots[0] === document.body;
     for (var i = 0; i < roots.length; i++) {
       var root = roots[i];
-      if (!root.isConnected || (root.closest && root.closest('.gram-hidden'))) continue;
+      if (!root.isConnected || (root.closest && root.closest('.unscroll-hidden'))) continue;
       clean(root, path);
       if (!navTouched && root.querySelector && root.querySelector('a[href="/reels/"], a[href="/explore/"]')) navTouched = true;
     }
     // Tabs are only re-checked when tab links were (re)rendered, not on every like-count update.
     if (navTouched) hideNavReels(document);
     if (CFG.blockExplore && R.isExploreGrid(path)) hideExploreGrid();
-    if (feedChanged || fullPassWas || document.getElementById('gram-empty')) updateEmptyFeed(path);
+    if (feedChanged || fullPassWas || document.getElementById('unscroll-empty')) updateEmptyFeed(path);
     feedChanged = false;
   }
 

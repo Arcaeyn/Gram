@@ -1,4 +1,4 @@
-name: Gram
+name: Unscroll
 options:
   bundleIdPrefix: com.marshallz
   deploymentTarget:
@@ -10,25 +10,25 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: ""
+    DEVELOPMENT_TEAM: 39CU47BFJA
     CODE_SIGN_STYLE: Automatic
 targets:
-  Gram:
+  Unscroll:
     type: application
     platform: iOS
     sources:
-      - path: Gram
+      - path: Unscroll
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.marshallz.unscroll
-        PRODUCT_NAME: Gram
+        PRODUCT_NAME: Unscroll
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
     info:
-      path: Gram/Info.plist
+      path: Unscroll/Info.plist
       properties:
         CFBundleDisplayName: Unscroll
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -45,6 +45,6 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UIApplicationShortcutItems:
-          - UIApplicationShortcutItemType: com.marshallz.gram.settings
+          - UIApplicationShortcutItemType: com.marshallz.unscroll.settings
             UIApplicationShortcutItemTitle: Settings
             UIApplicationShortcutItemIconSymbolName: slider.horizontal.3

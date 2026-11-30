@@ -5,7 +5,7 @@ const path = require('path');
 const assert = require('assert');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const read = (name) => fs.readFileSync(path.join(__dirname, '../Gram/Resources', name), 'utf8');
+const read = (name) => fs.readFileSync(path.join(__dirname, '../Unscroll/Resources', name), 'utf8');
 const config = { followingFeed: true, hideSuggested: true, hideAds: true, hideFeedReels: true, allowDMReels: true, blockExplore: true, hideAppBanners: true };
 
 const html = `<!doctype html><html><head></head><body>
@@ -33,12 +33,12 @@ const messages = [];
 const virtualConsole = new VirtualConsole(); // swallow jsdom's "navigation not implemented"
 const dom = new JSDOM(html, { url: 'https://www.instagram.com/?variant=following', runScripts: 'outside-only', virtualConsole });
 const { window } = dom;
-window.webkit = { messageHandlers: { gram: { postMessage: (m) => messages.push(m) } } };
+window.webkit = { messageHandlers: { unscroll: { postMessage: (m) => messages.push(m) } } };
 window.eval(read('rules.js'));
-window.eval(read('filter.js').replace('__GRAM_CONFIG__', JSON.stringify(config)));
+window.eval(read('filter.js').replace('__UNSCROLL_CONFIG__', JSON.stringify(config)));
 
 const $ = (id) => window.document.getElementById(id);
-const hidden = (id) => !!$(id).closest('.gram-hidden');
+const hidden = (id) => !!$(id).closest('.unscroll-hidden');
 
 setTimeout(() => {
   let passed = 0;
@@ -63,7 +63,7 @@ setTimeout(() => {
     assert.equal(hidden('nav-home') || hidden('nav-explore') || hidden('nav-dm'), false);
   });
   t('tab bar: Reels slot removed, remaining tabs centered', () => {
-    assert.ok($('tabs').classList.contains('gram-navrow'));
+    assert.ok($('tabs').classList.contains('unscroll-navrow'));
     assert.equal(hidden('nav-reels-wrap'), true);
     assert.equal(hidden('nav-home') || hidden('nav-explore') || hidden('nav-dm'), false);
   });
@@ -72,7 +72,7 @@ setTimeout(() => {
     assert.equal(hidden('topbar'), false);
   });
   t('stories stay', () => assert.equal(hidden('stories'), false));
-  t('style sheet is injected', () => assert.ok(window.document.getElementById('gram-style')));
+  t('style sheet is injected', () => assert.ok(window.document.getElementById('unscroll-style')));
 
   t('tapping a reel in the feed is blocked', () => {
     const ev = new window.MouseEvent('click', { bubbles: true, cancelable: true });
@@ -94,7 +94,7 @@ setTimeout(() => {
 
   setTimeout(() => {
     t('...and the page is held blank while it redirects', () => {
-      assert.ok(window.document.documentElement.classList.contains('gram-hold'));
+      assert.ok(window.document.documentElement.classList.contains('unscroll-hold'));
       assert.ok(messages.some((m) => m.type === 'blocked' && m.reason === 'reels'));
     });
     console.log(`\n${passed} passed`);

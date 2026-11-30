@@ -114,5 +114,5 @@
     }
   };
 
-  root.__gramRules = R;
+  root.__unscrollRules = R;
 })(typeof window !== 'undefined' ? window : globalThis);

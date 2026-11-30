@@ -37,7 +37,7 @@ final class BrowserModel: NSObject {
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
 
-        config.userContentController.add(WeakMessageHandler(self), name: "gram")
+        config.userContentController.add(WeakMessageHandler(self), name: "unscroll")
         installScripts(settings)
 
         webView.navigationDelegate = self
@@ -142,7 +142,7 @@ final class BrowserModel: NSObject {
             assertionFailure("Missing filter scripts in bundle")
             return
         }
-        let configured = filter.replacingOccurrences(of: "__GRAM_CONFIG__", with: settings.json)
+        let configured = filter.replacingOccurrences(of: "__UNSCROLL_CONFIG__", with: settings.json)
         controller.addUserScript(WKUserScript(source: rules, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         controller.addUserScript(WKUserScript(source: configured, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
