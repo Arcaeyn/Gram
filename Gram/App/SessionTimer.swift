@@ -1,5 +1,5 @@
 import Observation
-import UIKit
+import Foundation
 
 /// Tracks today's total time in the app, the current session, and enforces the limit.
 /// A session survives quick trips out of the app; 5 minutes away starts a new one.
@@ -28,7 +28,7 @@ final class SessionTimer {
     private(set) var elapsed: TimeInterval = 0
     private(set) var todayTotal: TimeInterval = 0
     private(set) var lockedUntil: Date?
-    /// True while the "Time's up" screen shows right before the app closes.
+    /// True while the "Time's up" screen shows, before the lockout countdown (or, with no lockout, before the page returns).
     private(set) var timesUp = false
     private(set) var now = Date()
 
@@ -151,7 +151,6 @@ final class SessionTimer {
             guard let self else { return }
             self.timesUp = false
             if self.lockedUntil == nil { self.onUnlock?() }
-            Self.sendToHomeScreen()
         }
     }
 
@@ -181,11 +180,6 @@ final class SessionTimer {
     private static func key(for date: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
-    }
-
-    /// Same as pressing the Home button.
-    private static func sendToHomeScreen() {
-        UIControl().sendAction(#selector(URLSessionTask.suspend), to: UIApplication.shared, for: nil)
     }
 }
 

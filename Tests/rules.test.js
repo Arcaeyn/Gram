@@ -109,4 +109,39 @@ t('normal pages pass through and clear the allowed reel', () => {
   }
 });
 
+t('post ids cover every single-post address', () => {
+  assert.equal(R.postId('/p/abc/'), 'abc');
+  assert.equal(R.postId('/p/abc/comments/'), 'abc');
+  assert.equal(R.postId('/reel/AAA/liked_by/'), 'AAA');
+  assert.equal(R.postId('/friend/p/abc/'), 'abc');
+  assert.equal(R.postId('/tv/xyz'), 'xyz');
+  assert.equal(R.postId('/reels/'), null);
+  assert.equal(R.postId('/friend/'), null);
+  assert.equal(R.postId('/direct/t/1/'), null);
+});
+
+t('a post sent in a DM stays allowed through its comments, and as /reel/', () => {
+  const open = R.decide('/direct/t/1/', '/p/AAA/', '', null, cfg, { tapped: true });
+  assert.deepEqual([open.action, open.allowReel], ['allow', 'AAA']);
+  const comments = R.decide('/p/AAA/', '/p/AAA/comments/', '', 'AAA', cfg, { tapped: true });
+  assert.equal(comments.action, 'allow');
+  assert.ok(!comments.clearReel, 'opening comments must not forget the allowed post');
+  assert.equal(R.decide('/p/AAA/comments/', '/p/AAA/', '', 'AAA', cfg, { popped: true }).action, 'allow');
+  assert.equal(R.decide('/p/AAA/', '/reel/AAA/', '', 'AAA', cfg).action, 'allow');
+  assert.equal(R.decide('/reel/AAA/comments/', '/reel/AAA/', '', 'AAA', cfg).action, 'allow');
+});
+
+t('a post page moving to another post on its own (swiping) is blocked', () => {
+  const d = R.decide('/p/AAA/', '/p/BBB/', '', 'AAA', cfg);
+  assert.deepEqual([d.action, d.target], ['block', '/p/AAA/']);
+  assert.equal(R.decide('/p/AAA/comments/', '/p/BBB/', '', 'AAA', cfg).action, 'block');
+  assert.equal(R.decide('/reel/AAA/', '/p/BBB/', '', 'AAA', cfg).action, 'block');
+  assert.equal(R.decide('/reel/AAA/', '/reel/BBB/', '', 'AAA', cfg, { tapped: true }).action, 'block');
+});
+
+t('tapping another post, or going Back to one, still works', () => {
+  assert.equal(R.decide('/p/AAA/', '/p/BBB/', '', null, cfg, { tapped: true }).action, 'allow');
+  assert.equal(R.decide('/p/BBB/', '/p/AAA/', '', null, cfg, { popped: true }).action, 'allow');
+});
+
 console.log(`\n${passed} passed`);

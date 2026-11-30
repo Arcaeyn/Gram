@@ -93,6 +93,12 @@ final class BrowserModel: NSObject {
         if webView.url == nil { webView.load(URLRequest(url: Self.home)) } else { webView.reload() }
     }
 
+    /// Opens an Instagram page (for example account deletion) in the main web view.
+    func open(_ url: URL) {
+        showSettings = false
+        webView.load(URLRequest(url: url))
+    }
+
     func retry() {
         loadError = nil
         webView.load(URLRequest(url: webView.url ?? Self.home))
@@ -163,7 +169,8 @@ final class BrowserModel: NSObject {
         case "route":
             currentPath = dict["path"] as? String ?? "/"
             // DM threads scroll inside the page; pull-to-refresh there would reload mid-conversation.
-            webView.scrollView.refreshControl = currentPath.hasPrefix("/direct/") ? nil : refreshControl
+            let wanted: UIRefreshControl? = currentPath.hasPrefix("/direct/") ? nil : refreshControl
+            if webView.scrollView.refreshControl !== wanted { webView.scrollView.refreshControl = wanted }
             // Chats and stories keep the full bottom margin so their message bar stays clear of the home indicator.
             lowersTabBar = dict["tabBar"] as? Bool ?? false
         default:
