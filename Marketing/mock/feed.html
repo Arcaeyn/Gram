@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #000; color: #f5f5f5; font: 15px -apple-system, system-ui; }
+  .stories { display: flex; gap: 14px; padding: 12px 14px 14px; overflow: hidden; border-bottom: 0.5px solid #262626; }
+  .story { width: 68px; text-align: center; font-size: 12px; color: #d4d4d4; flex: none; }
+  .ring { width: 64px; height: 64px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: #8e8e93; margin: 0 auto 6px; }
+  .ring.new { background: linear-gradient(135deg, #5ac8fa, #34c759); }
+  .ring .av { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #000; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px; color: #fff; }
+  article { border-bottom: 0.5px solid #1c1c1e; padding-bottom: 10px; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+  header .av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+  header a { color: #f5f5f5; text-decoration: none; font-weight: 600; }
+  header small { display: block; color: #8e8e93; font-size: 12px; font-weight: 400; }
+  .photo { display: block; width: 100%; aspect-ratio: 4 / 5; }
+  .actions { display: flex; gap: 16px; padding: 10px 12px 4px; }
+  .actions svg { width: 26px; height: 26px; fill: none; stroke: #f5f5f5; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .actions .liked { fill: #ff3b30; stroke: #ff3b30; }
+  .likes { padding: 2px 12px; font-weight: 600; font-size: 14px; }
+  .cap { padding: 2px 12px; font-size: 14px; line-height: 1.4; }
+  .cap b { margin-right: 4px; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; height: 50px; background: #000; border-top: 0.5px solid #262626; }
+  nav > div { display: flex; height: 100%; align-items: center; }
+  nav > div > div { flex: 1; display: flex; justify-content: center; }
+  nav svg { width: 27px; height: 27px; fill: none; stroke: #f5f5f5; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  main { padding-bottom: 60px; }
+</style></head>
+<body>
+<main role="main">
+  <div class="stories">
+    <div class="story"><div class="ring new"><div class="av" style="background:#ff9f0a">M</div></div>maya.r</div>
+    <div class="story"><div class="ring new"><div class="av" style="background:#5e5ce6">J</div></div>jules</div>
+    <div class="story"><div class="ring new"><div class="av" style="background:#30b0c7">S</div></div>sam.o</div>
+    <div class="story"><div class="ring"><div class="av" style="background:#ff375f">P</div></div>priya</div>
+    <div class="story"><div class="ring"><div class="av" style="background:#64d2ff">D</div></div>dev.k</div>
+  </div>
+
+  <article>
+    <header><div class="av" style="background:#ff9f0a">M</div><div><a href="/maya.r/">maya.r</a><small>Big Sur</small></div></header>
+    <a href="/p/demo1/"><svg class="photo" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7e5f"/><stop offset=".55" stop-color="#feb47b"/><stop offset="1" stop-color="#ffd8a8"/></linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a6ea5"/><stop offset="1" stop-color="#173a5e"/></linearGradient></defs>
+      <rect width="400" height="500" fill="url(#sky)"/>
+      <circle cx="285" cy="120" r="46" fill="#fff3d6"/>
+      <rect y="290" width="400" height="210" fill="url(#sea)"/>
+      <path d="M0 250 L90 170 L150 215 L230 140 L310 230 L400 190 L400 300 L0 300 Z" fill="#5b3a4a" opacity=".85"/>
+      <path d="M0 290 L70 240 L140 275 L200 250 L260 290 Z" fill="#3b2433"/>
+      <g stroke="#ffe2b8" stroke-width="3" opacity=".55"><line x1="230" y1="320" x2="310" y2="320"/><line x1="245" y1="345" x2="295" y2="345"/><line x1="255" y1="370" x2="285" y2="370"/></g>
+    </svg></a>
+    <div class="actions"><svg viewBox="0 0 24 24" class="liked"><path d="M12 21s-7-4.4-9.3-9C1.2 8.9 3 5 6.6 5c2 0 3.5 1.1 5.4 3 1.9-1.9 3.4-3 5.4-3C21 5 22.8 8.9 21.3 12 19 16.6 12 21 12 21z"/></svg><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"/></svg><svg viewBox="0 0 24 24"><path d="M22 3 11 14M22 3l-7 19-4-8-8-4z"/></svg></div>
+    <div class="likes">48 likes</div>
+    <div class="cap"><b>maya.r</b>finally made it to the coast</div>
+  </article>
+
+  <article>
+    <header><div class="av" style="background:#5e5ce6">J</div><div><a href="/jules/">jules</a><small>Home</small></div></header>
+    <a href="/p/demo2/"><svg class="photo" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="500" fill="#2b2f3a"/>
+      <rect y="330" width="400" height="170" fill="#8a5a3c"/>
+      <ellipse cx="200" cy="345" rx="120" ry="22" fill="#6b4329"/>
+      <path d="M135 230 h130 v70 a65 45 0 0 1 -130 0 z" fill="#e9e4da"/>
+      <path d="M265 245 a28 28 0 0 1 0 50" fill="none" stroke="#e9e4da" stroke-width="12"/>
+      <ellipse cx="200" cy="230" rx="65" ry="12" fill="#5a3825"/>
+      <path d="M175 200 q10 -25 0 -50 M200 205 q10 -30 0 -60 M225 200 q10 -25 0 -50" fill="none" stroke="#cfd3dc" stroke-width="4" opacity=".5" stroke-linecap="round"/>
+    </svg></a>
+  </article>
+
+  <nav role="navigation"><div>
+    <div><a href="/"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg></a></div>
+    <div><a href="/explore/"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a></div>
+    <div><a href="/reels/"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></a></div>
+    <div><a href="/direct/inbox/"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"/></svg></a></div>
+    <div><a href="/you/"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a></div>
+  </div></nav>
+</main>
+</body></html>

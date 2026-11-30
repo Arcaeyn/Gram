@@ -20,7 +20,7 @@ targets:
       - path: Gram
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.marshallz.gram
+        PRODUCT_BUNDLE_IDENTIFIER: com.marshallz.unscroll
         PRODUCT_NAME: Gram
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -30,7 +30,7 @@ targets:
     info:
       path: Gram/Info.plist
       properties:
-        CFBundleDisplayName: Gram
+        CFBundleDisplayName: Unscroll
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true

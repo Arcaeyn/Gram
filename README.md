@@ -1,10 +1,10 @@
-# Gram
+# Unscroll
 
 Instagram with only your people: stories, messages, and posts from accounts you follow. There's no Reels tab, no suggested posts, no ads (in the feed or in stories) and no "get the app" popups. A session timer runs at the top, and the app locks when you hit your limit. A reel a friend sends you in a DM still opens, but only that reel. Swiping to the next one is blocked.
 
 ## How it works
 
-Instagram has no public API for the feed, stories or DMs, so Gram is a native shell around Instagram's mobile website (`instagram.com`). It works like a content-blocking browser extension. You log in on Instagram's own page, and the session lives in the app's web storage.
+Instagram has no public API for the feed, stories or DMs, so Unscroll is a native shell around Instagram's mobile website (`instagram.com`). It works like a content-blocking browser extension. You log in on Instagram's own page, and the session lives in the app's web storage.
 
 Two scripts are injected into every page before Instagram's own code runs:
 
@@ -30,7 +30,7 @@ Two scripts are injected into every page before Instagram's own code runs:
 ## Run it on your iPhone
 
 1. Open `Gram.xcodeproj` in Xcode.
-2. Select the **Gram** target → **Signing & Capabilities** → choose your **Team** (a free Apple ID works). Change the bundle ID if Xcode says it's taken.
+2. Select the **Unscroll** target → **Signing & Capabilities** → choose your **Team** (a free Apple ID works). Change the bundle ID if Xcode says it's taken.
 3. Select your iPhone and press **Run**. First time only: trust your developer certificate in Settings → General → VPN & Device Management.
 
 ## Layout
@@ -72,7 +72,7 @@ Open Settings by **tapping the timer at the top** (it has a gear icon). You can 
 
 ## Privacy and the App Store
 
-Gram collects nothing; see [PRIVACY.md](PRIVACY.md). Before submitting to the App Store, read [APP_STORE.md](APP_STORE.md): what's handled, what to enter in App Store Connect, review notes, and the review risk that's left.
+Unscroll collects nothing; see [PRIVACY.md](PRIVACY.md). Before submitting to the App Store, read [APP_STORE.md](APP_STORE.md): what's handled, what to enter in App Store Connect, review notes, and the review risk that's left.
 
 ## Tests
 

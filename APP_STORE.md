@@ -11,7 +11,7 @@ What's already handled in the code, what to enter in App Store Connect, and the 
 - **Account deletion (5.1.1(v))**: Settings → About → "Delete your Instagram account" opens Instagram's own deletion page.
 - **Privacy policy and support links** in Settings → About.
 - **"Not affiliated with Instagram or Meta"** disclaimer in Settings and on the welcome screen.
-- **App icon**: 1024×1024, no alpha, original artwork (no Instagram logo or colors).
+- **App icon**: 1024×1024, no alpha, original matte black artwork (no Instagram logo or colors).
 - **Reporting and blocking content (1.2)**: Instagram's own report, block and mute tools all work inside the app.
 - **External links** open in Safari View Controller. `instagram://` links are ignored so the app never bounces to Instagram.
 - Release build for a device compiles with no warnings.
@@ -20,8 +20,8 @@ What's already handled in the code, what to enter in App Store Connect, and the 
 
 | Field | Value |
 | --- | --- |
-| Name | Gram: Just Your People (don't put "Instagram" in the name or subtitle) |
-| Subtitle | Friends' posts, no endless scroll |
+| Name | Unscroll (don't put "Instagram" in the name or subtitle). Full listing text is in `Marketing/listing.md` |
+| Subtitle | Just your friends. Then stop. |
 | Category | Social Networking (secondary: Productivity) |
 | Privacy policy URL | https://github.com/Arcaeyn/Gram/blob/main/PRIVACY.md |
 | Support URL | https://github.com/Arcaeyn/Gram/issues |
@@ -33,7 +33,7 @@ In the description you may say the app works with Instagram ("for people who use
 
 ### Review notes (paste into "Notes" and fill in the account)
 
-> Gram is a screen-time and focus tool for people who use Instagram. It shows Instagram's mobile website in a WKWebView and hides the Reels tab, suggested posts and ads, with a daily or per-session time limit. The user signs in on Instagram's own login page; the app never sees the password and has no backend.
+> Unscroll is a screen-time and focus tool for people who use Instagram. It shows Instagram's mobile website in a WKWebView and hides the Reels tab, suggested posts and ads, with a daily or per-session time limit. The user signs in on Instagram's own login page; the app never sees the password and has no backend.
 >
 > Demo Instagram account: username ______ / password ______ (no two-factor authentication).
 >
@@ -46,7 +46,7 @@ Make a dedicated Instagram account for review: follow a few accounts, turn off t
 No code change can remove these. They come from what the app is:
 
 1. **5.2.2 (third-party services)**: Apple can ask for proof that you're allowed to show Instagram's content. Instagram's Terms of Use don't allow accessing or modifying the service through unauthorized means, and Meta doesn't give permission for this. This is the most likely reason for rejection. Apps that wrap Instagram's website do get through review sometimes, but often get pulled later after a complaint from Meta.
-2. **4.2 (minimum functionality)**: a website in a wrapper can be rejected. The screen-time limit, filtering and lockout are what make Gram more than a wrapper; say so in the notes, as above.
+2. **4.2 (minimum functionality)**: a website in a wrapper can be rejected. The screen-time limit, filtering and lockout are what make Unscroll more than a wrapper; say so in the notes, as above.
 3. **Instagram itself**: if Instagram changes its website or blocks the app's traffic, features break, and reviewers reject apps that don't work while they test.
 
 If it's rejected under 5.2.2, the realistic options are: getting written permission from Meta, or shipping the same filtering and limits as a **Safari Web Extension** (content blockers and extensions that change what a website shows are a normal, accepted App Store category).
