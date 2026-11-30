@@ -31,18 +31,51 @@
       ' justify-content: center !important; align-items: center !important; }',
     // Explore grid tiles, when the grid can't be hidden as a whole.
     'html.gram-explore main a[href^="/p/"], html.gram-explore main a[href*="/reel/"] { display: none !important; }',
+    // Shown on Home when every post there was hidden.
+    '#gram-empty { padding: 48px 32px; text-align: center; font: 15px/1.45 -apple-system, system-ui; }',
+    '#gram-empty b { display: block; font-size: 17px; margin-bottom: 6px; }',
+    '#gram-empty span { opacity: 0.6; }',
     // A swipe-to-next-reel viewer, frozen on the reel you opened.
     '.gram-reel-lock { overflow: hidden !important; overscroll-behavior: none !important; scroll-snap-type: none !important; }',
     // The Reels tab, wherever Instagram puts it.
     'a[href="/reels/"], a[href^="/reels/?"] { display: none !important; }'
   ];
-  if (CFG.hideFeedReels) {
-    // The Reels tab on profiles (/username/reels/).
-    css.push('a[href$="/reels/"]:not([href="/reels/"]) { display: none !important; }');
-  }
+  // Your username, so your own profile's Reels tab and reels stay open. Read from the page (see findMe).
+  try { CFG.me = localStorage.getItem('gram.me') || null; } catch (e) { CFG.me = null; }
   var style = document.createElement('style');
   style.id = 'gram-style';
-  style.textContent = css.join('\n');
+  function cssText() {
+    var rules = css.slice();
+    if (CFG.hideFeedReels) {
+      // The Reels tab on other people's profiles (/username/reels/). Yours stays.
+      var own = CFG.me ? ':not([href="/' + CFG.me + '/reels/"])' : '';
+      rules.push('a[href$="/reels/"]:not([href="/reels/"])' + own + ' { display: none !important; }');
+    }
+    return rules.join('\n');
+  }
+  style.textContent = cssText();
+
+  /**
+   * Your username: the profile tab in Instagram's tab bar links to your profile and shows your
+   * photo, and only your own profile has an "Edit profile" link.
+   */
+  function findMe() {
+    var found = null;
+    if (R.isProfile(location.pathname) && document.querySelector('a[href="/accounts/edit/"]')) {
+      found = location.pathname.split('/')[1];
+    }
+    if (!found) {
+      var links = document.querySelectorAll('nav a[href], [role="navigation"] a[href], .gram-navrow a[href]');
+      for (var i = 0; i < links.length; i++) {
+        var href = links[i].getAttribute('href') || '';
+        if (R.isProfile(href) && links[i].querySelector('img')) { found = href.split('/')[1]; break; }
+      }
+    }
+    if (!found || found === CFG.me) return;
+    CFG.me = found;
+    try { localStorage.setItem('gram.me', found); } catch (e) {}
+    style.textContent = cssText();
+  }
   function attachStyle() {
     if (!style.isConnected) (document.head || document.documentElement).appendChild(style);
   }
@@ -235,12 +268,42 @@
    * `fresh` means it was inserted in this same frame and never painted: nothing moves, so no scroll.
    */
   function hideSteady(el, fresh) {
+    feedChanged = true;
     if (fresh || browserAnchors) { el.classList.add('gram-hidden'); return; }
     var r = el.getBoundingClientRect();
+    if (r.height <= 0 || r.top >= 0) { el.classList.add('gram-hidden'); return; } // nothing above you moves
+    // Moving the page while it's still gliding cuts the glide short and makes it jump, skipping
+    // posts. Leave it be (you've already scrolled past it) and tidy up once scrolling stops.
+    if (isScrolling()) { deferred.add(el); scheduleSettle(); return; }
     el.classList.add('gram-hidden');
-    if (r.height <= 0 || r.top >= 0) return;
     var shift = r.bottom <= 0 ? r.height : -r.top;
     if (shift > 0) window.scrollBy(0, -shift);
+  }
+
+  // ---- scroll state, shared by the feed and the reel viewer guard
+
+  var lastScroll = 0, touching = false, deferred = new Set(), settleTimer = null;
+  var SETTLE_MS = 350;
+
+  function isScrolling() { return touching || Date.now() - lastScroll < SETTLE_MS; }
+
+  function scheduleSettle() {
+    if (settleTimer) return;
+    settleTimer = setTimeout(function settle() {
+      settleTimer = null;
+      if (isScrolling()) { settleTimer = setTimeout(settle, SETTLE_MS); return; }
+      // Measure everything first, then hide all of it and move the page once.
+      var shift = 0, items = [];
+      deferred.forEach(function (el) {
+        if (!el.isConnected || el.classList.contains('gram-hidden')) return;
+        var r = el.getBoundingClientRect();
+        items.push(el);
+        if (r.height > 0 && r.top < 0) shift += r.bottom <= 0 ? r.height : -r.top;
+      });
+      deferred.clear();
+      items.forEach(function (el) { el.classList.add('gram-hidden'); });
+      if (shift > 0) window.scrollBy(0, -shift);
+    }, SETTLE_MS);
   }
 
   function checkArticle(a, fresh) {
@@ -272,6 +335,43 @@
     }
   }
 
+  /**
+   * Home with every post hidden (an account that follows no one only gets suggestions) would just
+   * be blank. Say why instead.
+   */
+  function updateEmptyFeed(path) {
+    var note = document.getElementById('gram-empty');
+    var articles = path === '/' ? document.querySelectorAll('main article, [role="main"] article') : [];
+    var hidden = null, visible = 0;
+    for (var i = 0; i < articles.length; i++) {
+      if (articles[i].closest('.gram-hidden')) { if (!hidden) hidden = articles[i]; }
+      else visible++;
+    }
+    if (visible > 0 || !hidden) { if (note) note.remove(); return; }
+    var anchor = hidden.closest('.gram-hidden');
+    if (note && note.nextElementSibling === anchor) return;
+    if (!note) {
+      note = document.createElement('div');
+      note.id = 'gram-empty';
+      note.innerHTML = '<b>You\u2019re all caught up</b><span>Unscroll only shows posts from accounts you follow. ' +
+        'Follow people to see their posts here.</span>';
+    }
+    anchor.parentNode.insertBefore(note, anchor);
+  }
+
+  // Parts of a page that a "Suggested for you" block never contains.
+  var PAGE_PARTS = 'header, nav, [role="navigation"], [role="tablist"], h1, h2, input, textarea, form,' +
+    ' a[href^="/stories/"], a[href="/accounts/edit/"], a[href$="/followers/"], a[href$="/following/"],' +
+    ' a[href$="/tagged/"], a[href$="/saved/"], a[href$="/reels/"], a[href^="/direct/"]';
+
+  function hasPagePart(el, leaf) {
+    var parts = el.querySelectorAll(PAGE_PARTS);
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i].contains(leaf)) return true; // the block's own heading doesn't count
+    }
+    return false;
+  }
+
   /** Hide the self-contained block around a heading (e.g. the "Suggested for you" carousel). */
   function hideBlock(leaf, maxHeight) {
     if (!leaf || leaf.closest('.gram-hidden') || leaf.closest('article')) return;
@@ -280,6 +380,9 @@
       var parent = el.parentElement;
       if (!parent || parent === document.body || parent.tagName === 'MAIN' || parent.getAttribute('role') === 'main') break;
       if (parent.querySelector('article')) break; // reached the feed list itself
+      // Never climb into the page around the block: a short profile or an empty feed is under
+      // maxHeight as a whole, and used to disappear along with its suggestions.
+      if (hasPagePart(parent, leaf)) break;
       if (parent.getBoundingClientRect().height > maxHeight) break;
       el = parent;
     }
@@ -549,6 +652,87 @@
     lastViolation = now;
   }
 
+  // ---------------------------------------------------------------- pinch to zoom
+
+  // Instagram's site turns off pinch zoom. Pinching a post photo or a profile photo lifts a copy of
+  // it above the page that follows your fingers, and springs back when you let go.
+
+  var zoom = null;
+
+  function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  function mid(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
+
+  /** The photo under a point: a post's photo, or anyone's profile photo. */
+  function zoomTarget(x, y) {
+    if (!document.elementsFromPoint) return null;
+    var stack = document.elementsFromPoint(x, y);
+    for (var i = 0; i < stack.length; i++) {
+      var el = stack[i];
+      if (el.id === 'gram-zoom') return null;
+      if (el.tagName !== 'IMG' || !(el.currentSrc || el.src)) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 24) continue;
+      var profilePhoto = /profile (picture|photo)/i.test(el.getAttribute('alt') || '');
+      if (profilePhoto || r.width >= 120) return el;
+    }
+    return null;
+  }
+
+  function startZoom(e) {
+    var m = mid(e.touches);
+    var img = zoomTarget(m.x, m.y);
+    if (!img) return false;
+    var r = img.getBoundingClientRect();
+    var cs = getComputedStyle(img);
+    var layer = document.createElement('div');
+    layer.id = 'gram-zoom';
+    layer.style.cssText = 'position:fixed;inset:0;z-index:2147483646;pointer-events:none;background:rgba(0,0,0,0);' +
+      'transition:background-color .2s';
+    var copy = document.createElement('img');
+    copy.src = img.currentSrc || img.src;
+    copy.alt = '';
+    copy.style.cssText = 'position:fixed;margin:0;max-width:none;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width +
+      'px;height:' + r.height + 'px;object-fit:' + (cs.objectFit || 'cover') + ';border-radius:' + (cs.borderRadius || '0') +
+      ';transform-origin:' + (m.x - r.left) + 'px ' + (m.y - r.top) + 'px;will-change:transform;';
+    layer.appendChild(copy);
+    document.documentElement.appendChild(layer);
+    img.style.visibility = 'hidden';
+    zoom = { img: img, layer: layer, copy: copy, d0: Math.max(1, dist(e.touches)), m0: m };
+    return true;
+  }
+
+  function moveZoom(e) {
+    var s = Math.min(6, Math.max(1, dist(e.touches) / zoom.d0));
+    var m = mid(e.touches);
+    zoom.copy.style.transform = 'translate(' + (m.x - zoom.m0.x) + 'px,' + (m.y - zoom.m0.y) + 'px) scale(' + s + ')';
+    zoom.layer.style.backgroundColor = 'rgba(0,0,0,' + Math.min(0.85, (s - 1) * 0.6).toFixed(3) + ')';
+  }
+
+  function endZoom() {
+    var z = zoom;
+    zoom = null;
+    z.copy.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
+    z.copy.style.transform = 'none';
+    z.layer.style.backgroundColor = 'rgba(0,0,0,0)';
+    setTimeout(function () { z.layer.remove(); z.img.style.visibility = ''; }, 260);
+  }
+
+  function onZoomTouch(e) {
+    if (e.type === 'touchstart') {
+      if (zoom || !e.touches || e.touches.length !== 2 || !startZoom(e)) return;
+    } else if (!zoom) {
+      return;
+    } else if (e.type === 'touchmove' && e.touches.length >= 2) {
+      moveZoom(e);
+    } else if (e.type !== 'touchmove' && e.touches.length < 2) {
+      endZoom();
+      return;
+    }
+    // While pinching, the page (carousels, swipes, scrolling) doesn't see the fingers.
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   // ---------------------------------------------------------------- page color
 
   var lastTheme = null;
@@ -594,6 +778,7 @@
   }
 
   var dirty = [];
+  var feedChanged = false; // a Home post was hidden since the last pass
   var fullPassDue = true;
   var pending = false;
 
@@ -611,10 +796,13 @@
   function pass() {
     pending = false;
     attachStyle();
+    // Looking for your username scans the page, so only on new pages and until it's found.
+    if (fullPassDue && (!CFG.me || R.isProfile(location.pathname))) findMe();
     evaluate();
     if (redirecting || !document.body) return;
     var path = location.pathname;
     var roots;
+    var fullPassWas = fullPassDue;
     if (fullPassDue) {
       fullPassDue = false;
       dirty = [];
@@ -634,6 +822,8 @@
     // Tabs are only re-checked when tab links were (re)rendered, not on every like-count update.
     if (navTouched) hideNavReels(document);
     if (CFG.blockExplore && R.isExploreGrid(path)) hideExploreGrid();
+    if (feedChanged || fullPassWas || document.getElementById('gram-empty')) updateEmptyFeed(path);
+    feedChanged = false;
   }
 
   function onMutations(records) {
@@ -666,7 +856,14 @@
     }
     // Reel viewers: checked often, and right away whenever anything scrolls.
     setInterval(guardReelViewers, 400);
-    var guardQueued = false, lastScroll = 0;
+    var guardQueued = false;
+    document.addEventListener('touchstart', function () { touching = true; }, { capture: true, passive: true });
+    ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (type) {
+      window.addEventListener(type, onZoomTouch, { capture: true, passive: false });
+    });
+    var untouch = function (e) { if (!e.touches || e.touches.length === 0) { touching = false; lastScroll = Date.now(); } };
+    document.addEventListener('touchend', untouch, { capture: true, passive: true });
+    document.addEventListener('touchcancel', untouch, { capture: true, passive: true });
     document.addEventListener('scroll', function (e) {
       lastScroll = Date.now();
       var t = e.target === document ? document.documentElement : e.target;

@@ -34,12 +34,21 @@ const ok = (name) => { passed++; console.log('✓', name); };
 (async () => {
   await new Promise((r) => setTimeout(r, 200));
 
+  // An account that follows no one: every post is a suggestion.
+  feed.appendChild(article('only1', 'stranger9', 'Z1', '<div role="button">Follow</div>'));
+  feed.appendChild(article('only2', 'stranger8', 'Z2', '<div role="button">Follow</div>'));
+  await new Promise((r) => setTimeout(r, 300));
+  assert.ok(doc.getElementById('gram-empty'), 'an empty Home says why');
+  ok('Home with only suggestions explains itself instead of going blank');
+
   feed.appendChild(article('friend', 'friend', 'F1'));
   feed.appendChild(article('stranger', 'stranger', 'S1', '<div role="button">Follow</div>'));
   await microtask(); // the observer has run; the 120 ms cleanup pass has not
   assert.equal(doc.getElementById('stranger').classList.contains('gram-hidden'), true);
   assert.equal(doc.getElementById('friend').classList.contains('gram-hidden'), false);
   ok('a suggested post that loads in is hidden before it can paint');
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(doc.getElementById('gram-empty'), null, 'the note goes once a friend posts');
 
   // Instagram unmounts it while it's far away and mounts a fresh copy, header not rendered yet.
   doc.getElementById('stranger').remove();
@@ -83,6 +92,28 @@ const ok = (name) => { passed++; console.log('✓', name); };
   await microtask();
   assert.deepEqual(scrolls, []);
   ok('hiding a post below you leaves scrolling alone');
+
+  // Mid-scroll: an ad above you is found while the page is still moving. Nothing moves until it stops.
+  const mid = doc.createElement('article');
+  mid.innerHTML = '<a href="/p/A2/"></a>';
+  mid.getBoundingClientRect = () => ({ top: -1500, bottom: -900, height: 600, left: 0, right: 390, width: 390 });
+  feed.insertBefore(mid, feed.firstChild);
+  await microtask();
+  scrolls.length = 0;
+  doc.dispatchEvent(new window.Event('touchstart'));
+  doc.dispatchEvent(new window.Event('scroll'));
+  mid.insertAdjacentHTML('afterbegin', '<header><a href="/brand2/">brand2</a><span>Sponsored</span></header><img>');
+  await microtask();
+  assert.equal(mid.classList.contains('gram-hidden'), false, 'left alone while your finger is down');
+  assert.deepEqual(scrolls, []);
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(mid.classList.contains('gram-hidden'), false, 'still left alone while touching');
+  const end = new window.Event('touchend');
+  doc.dispatchEvent(end);
+  await new Promise((r) => setTimeout(r, 900));
+  assert.equal(mid.classList.contains('gram-hidden'), true, 'hidden once scrolling settles');
+  assert.deepEqual(scrolls, [-600], 'with one page adjustment');
+  ok('a post above you is hidden after the scroll stops, not during it');
 
   console.log(`\n${passed} passed`);
   process.exit(0);

@@ -14,6 +14,7 @@ Two scripts are injected into every page before Instagram's own code runs:
   - Moving from an allowed reel to a different reel bounces back.
   - A post page (`/p/<id>`, `/reel/<id>`) that moves to a different post without a tap or Back is a swipe viewer moving along, so it bounces back too.
   - Opening and closing a post's comments (`/p/<id>/comments/`) keeps the post you were allowed to open.
+  - Your own reels open from your profile, and your profile keeps its Reels tab. Your username is read from the profile button in Instagram's tab bar (or the "Edit profile" link on your profile).
   - The swipeable `/reels/<id>` viewer is rewritten to the single-post `/reel/<id>` page.
   - Optionally, Home is sent to Instagram's separate Following view (`/?variant=following`). This is off by default; Home itself is filtered.
   - Explore opens in place with its grid hidden, keeping the search box.
@@ -22,7 +23,10 @@ Two scripts are injected into every page before Instagram's own code runs:
   - Hides the page during a redirect.
   - Removes feed posts that show a **Follow** button (you don't follow that account) or are labeled **Sponsored**. New posts are checked before the browser paints them, Instagram's re-rendered copies of a removed post are hidden from memory, and removing a post above you scrolls by the same amount, so the feed doesn't jump while you scroll.
   - Freezes any vertical swipe viewer that holds video, and on a single post page snaps you back if a different video takes over the screen. This catches swiping even when Instagram doesn't change the address.
-  - Removes the "Suggested for you" blocks, feed reels, and the Reels tab, then spaces the remaining tabs evenly.
+  - Removes the "Suggested for you" blocks, feed reels, and the Reels tab, then spaces the remaining tabs evenly. A suggestions block is hidden on its own; the profile header, tabs, stories and forms around it never are, so short profiles stay visible.
+  - When every post on Home was hidden (an account that follows no one), shows a short note saying why instead of a blank page.
+  - Hiding a post you've already scrolled past waits until scrolling stops, so the page never jumps mid-flick.
+  - Pinch a post photo or a profile photo to zoom it. It springs back when you let go.
   - Presses "Not now" on "get the app" popups and hides app banners. Text inside DMs is never touched.
   - Blacks out sponsored stories and skips to the next story.
   - Reports the page's background color, so the areas around the page match it exactly.
