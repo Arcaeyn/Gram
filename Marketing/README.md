@@ -2,6 +2,7 @@
 
 - `listing.md`: everything to paste into App Store Connect (name, subtitle, description, keywords, screenshot order).
 - `screenshots/6.9/` (1320 × 2868) and `screenshots/6.1/` (1179 × 2556): upload-ready PNGs, no transparency.
+- `banners/`: product page header, search results and universal banners. Rebuild with `Marketing/make-banners.sh` (uses `banner.swift`).
 - `raw/`: plain simulator captures the screenshots are built from.
 - `mock/feed.html`: sample feed with made-up friends, used for the feed capture. Unscroll's real filter runs on it, which is why it has no Reels tab.
 - `compose.swift`, `make-screenshots.sh`: add the background and captions. Run `Marketing/make-screenshots.sh`.
