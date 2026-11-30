@@ -46,10 +46,17 @@
       return path === '/' || /^\/explore(\/|$)/.test(path || '') || R.isProfile(path);
     },
 
+    /** Your own profile and its pages: /you/, /you/reels/, /you/tagged/. `me` is your username. */
+    isOwnProfile: function (path, me) {
+      return !!me && (path || '').toLowerCase().indexOf('/' + String(me).toLowerCase() + '/') === 0;
+    },
+
     /** Where a single reel may be opened from. Never from another reel, so you can't swipe along. */
     reelAllowedFrom: function (from, cfg) {
       if (!from) return false;
       if (cfg.allowDMReels && R.isDirect(from)) return true;
+      // Your own reels, from your profile grid or its Reels tab.
+      if (R.isOwnProfile(from, cfg.me) && !R.reelId(from)) return true;
       if (!cfg.hideFeedReels && !R.reelId(from) && !R.isReelsFeed(from) && !/^\/explore/.test(from)) return true;
       return false;
     },
@@ -97,7 +104,7 @@
         return { action: 'allow', clearReel: true };
       }
 
-      if (cfg.hideFeedReels && R.isProfileReels(to)) {
+      if (cfg.hideFeedReels && R.isProfileReels(to) && !R.isOwnProfile(to, cfg.me)) {
         return { action: 'block', target: to.replace(/reels\/?$/, ''), reason: 'reels', clearReel: true };
       }
       if (cfg.followingFeed && to === '/' && !/(^|[?&])variant=following(&|$)/.test((search || '').replace(/^\?/, ''))) {

@@ -144,4 +144,16 @@ t('tapping another post, or going Back to one, still works', () => {
   assert.equal(R.decide('/p/BBB/', '/p/AAA/', '', null, cfg, { popped: true }).action, 'allow');
 });
 
+t('your own reels open from your profile, but still one at a time', () => {
+  const mine = { ...cfg, me: 'me.test' };
+  assert.equal(R.decide('/me.test/', '/reel/MINE/', '', null, mine, { tapped: true }).action, 'allow');
+  assert.equal(R.decide('/me.test/reels/', '/reel/MINE/', '', null, mine, { tapped: true }).action, 'allow');
+  assert.equal(R.decide('/me.test/', '/me.test/reels/', '', null, mine).action, 'allow');
+  assert.equal(R.decide('/Me.Test/', '/reel/MINE/', '', null, mine).action, 'allow', 'usernames are case-insensitive');
+  assert.equal(R.decide('/reel/MINE/', '/reel/NEXT/', '', 'MINE', mine).action, 'block', 'no swiping on from your reel');
+  assert.equal(R.decide('/friend/', '/reel/THEIRS/', '', null, mine).action, 'block', "other people's reels stay blocked");
+  assert.equal(R.decide('/friend/', '/friend/reels/', '', null, mine).action, 'block');
+  assert.equal(R.decide('/me.testing/', '/reel/X/', '', null, mine).action, 'block', 'a similar username is not you');
+});
+
 console.log(`\n${passed} passed`);

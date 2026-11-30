@@ -57,6 +57,17 @@ Upload the files in `Marketing/screenshots/6.9/` to the 6.9" iPhone slot. Upload
 ## Icon
 `Gram/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`: 1024 × 1024, no transparency. App Store Connect takes the icon from the build, so there's nothing to upload separately.
 
+## Banner (product page header and search results)
+In App Store Connect, upload these under your app's creative assets (new in iOS 27):
+
+| File | Use | Size | Safe area |
+| --- | --- | --- | --- |
+| `banners/product-page-header-3840x1646.png` | Product page header (21:9) | 3840 × 1646 | 1646 × 661 at (1097, 493) |
+| `banners/search-results-3840x2560.png` | Search results (3:2) | 3840 × 2560 | 2168 × 1030 at (836, 765) |
+| `banners/universal-5244x2950.png` | One file for both (16:9) | 5244 × 2950 | 1402 × 962 at (1921, 660) |
+
+Upload either the universal file or the two separate ones. All are PNG with no transparency, and the mark and phrase sit inside the safe area so nothing is cropped on any device.
+These sizes come from Apple's creative assets spec page, which couldn't be read in full when they were made. If App Store Connect rejects a size, change the numbers in `make-banners.sh` and re-run it.
+
 ## Not included
 - **App preview video** (optional, 15–30 s, 886 × 1920): skip it for version 1.0. It's the most work for the least gain.
-- **Product page header and search result images** (new in iOS 27, optional): if you skip them, the App Store shows your screenshots instead.
