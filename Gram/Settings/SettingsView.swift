@@ -39,8 +39,8 @@ struct SettingsView: View {
                     Text("Screen time")
                 } footer: {
                     Text(timer.limitScope == .day && timer.limitMinutes > 0
-                         ? "Today's total resets at midnight. Once it passes the limit, Gram closes and stays locked until midnight."
-                         : "Today's total resets at midnight. When one session passes the limit, Gram closes and stays locked for the lockout time. Being away for 5 minutes starts a new session.")
+                         ? "Today's total resets at midnight. Once it passes the limit, Gram stops playback and stays locked until midnight."
+                         : "Today's total resets at midnight. When one session passes the limit, Gram stops playback and stays locked for the lockout time. Being away for 5 minutes starts a new session.")
                 }
 
                 Section {
@@ -84,6 +84,16 @@ struct SettingsView: View {
                 } footer: {
                     Text("Open this screen anytime by tapping the timer at the top. You can also tap with two fingers twice, or long-press the app icon and choose Settings.")
                 }
+
+                Section {
+                    Link("Privacy policy", destination: Links.privacy)
+                    Link("Help & feedback", destination: Links.support)
+                    Button("Delete your Instagram account") { browser.open(Links.deleteAccount) }
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text("Gram is an independent app and isn\u{2019}t affiliated with, endorsed by or sponsored by Instagram or Meta. Your Instagram account is managed by Instagram; deleting it opens Instagram\u{2019}s own page. Gram itself keeps no account and collects no data.")
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -109,4 +119,11 @@ struct SettingsView: View {
             if settings.json != original { browser.reload(with: settings) }
         }
     }
+}
+
+enum Links {
+    static let privacy = URL(string: "https://github.com/Arcaeyn/Gram/blob/main/PRIVACY.md")!
+    static let support = URL(string: "https://github.com/Arcaeyn/Gram/issues")!
+    /// Instagram's own deletion flow (it forwards to Accounts Center).
+    static let deleteAccount = URL(string: "https://www.instagram.com/accounts/remove/request/permanent/")!
 }

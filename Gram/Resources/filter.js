@@ -31,6 +31,8 @@
       ' justify-content: center !important; align-items: center !important; }',
     // Explore grid tiles, when the grid can't be hidden as a whole.
     'html.gram-explore main a[href^="/p/"], html.gram-explore main a[href*="/reel/"] { display: none !important; }',
+    // A swipe-to-next-reel viewer, frozen on the reel you opened.
+    '.gram-reel-lock { overflow: hidden !important; overscroll-behavior: none !important; scroll-snap-type: none !important; }',
     // The Reels tab, wherever Instagram puts it.
     'a[href="/reels/"], a[href^="/reels/?"] { display: none !important; }'
   ];
@@ -52,6 +54,17 @@
   var lastPath = store.get('lastPath') || '';
   var lastKey = null;
   var redirecting = false;
+  // How the next address change started. Instagram's swipe viewers change the address on their own;
+  // a tap on a link or Back/Forward is the user choosing where to go.
+  var lastTap = { path: null, at: 0 };
+  var lockContext = null; // the post (or page) the frozen reel viewers belong to
+  var locked = [];        // frozen viewers: [{ el, top }]
+  var lastPop = 0;
+
+  function navIntent(path) {
+    var now = Date.now();
+    return { tapped: lastTap.path === path && now - lastTap.at < 2500, popped: now - lastPop < 1500 };
+  }
 
   function go(target) {
     if (redirecting) return;
@@ -66,6 +79,17 @@
     }, 4000);
   }
 
+  function reloadHere() {
+    if (redirecting) return;
+    redirecting = true;
+    document.documentElement.classList.add('gram-hold');
+    location.reload();
+    setTimeout(function () {
+      redirecting = false;
+      document.documentElement.classList.remove('gram-hold');
+    }, 4000);
+  }
+
   function evaluate() {
     if (redirecting) return;
     var path = location.pathname;
@@ -73,7 +97,7 @@
     if (key === lastKey) return;
     lastKey = key;
 
-    var d = R.decide(lastPath, path, location.search, allowedReel, CFG);
+    var d = R.decide(lastPath, path, location.search, allowedReel, CFG, navIntent(path));
     if (d.allowReel) { allowedReel = d.allowReel; store.set('allowedReel', allowedReel); }
     if (d.clearReel) { allowedReel = null; store.set('allowedReel', null); }
 
@@ -95,6 +119,12 @@
   }
 
   function arrived(path) {
+    var context = R.postId(path) || path;
+    if (context !== lockContext) {
+      lockContext = context;
+      locked.forEach(function (l) { l.el.classList.remove('gram-reel-lock'); });
+      locked = [];
+    }
     lastPath = path;
     store.set('lastPath', path);
     document.documentElement.classList.toggle('gram-explore', !!CFG.blockExplore && R.isExploreGrid(path));
@@ -110,7 +140,7 @@
       return result;
     };
   });
-  window.addEventListener('popstate', function () { setTimeout(evaluate, 0); });
+  window.addEventListener('popstate', function () { lastPop = Date.now(); setTimeout(evaluate, 0); });
   setInterval(evaluate, 400);
   evaluate();
 
@@ -121,7 +151,8 @@
     var url;
     try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
     if (url.host !== location.host) return;
-    var d = R.decide(location.pathname, url.pathname, url.search, allowedReel, CFG);
+    var d = R.decide(location.pathname, url.pathname, url.search, allowedReel, CFG, { tapped: true });
+    if (d.action !== 'block') lastTap = { path: url.pathname, at: Date.now() };
     if (d.action === 'block') {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -174,6 +205,73 @@
     return reason;
   }
 
+  // ---------------------------------------------------------------- home feed
+
+  // Instagram's feed unmounts posts that scroll far off screen and mounts fresh copies when you
+  // scroll back. Remembering each post's verdict lets the copy be hidden before it is ever painted,
+  // instead of appearing and then collapsing (which made the feed jump while scrolling).
+  var verdicts = Object.create(null);
+  var verdictCount = 0;
+
+  function postKey(article) {
+    var a = article.querySelector('a[href^="/p/"], a[href*="/reel/"], a[href^="/tv/"]');
+    var id = a && R.postId(a.getAttribute('href'));
+    return id || null;
+  }
+
+  function remember(key, verdict) {
+    if (!key) return;
+    if (verdictCount > 3000) { verdicts = Object.create(null); verdictCount = 0; }
+    if (!(key in verdicts)) verdictCount++;
+    verdicts[key] = verdict;
+  }
+
+  // Where the browser keeps your place by itself (CSS scroll anchoring), it must not be done twice.
+  var browserAnchors = !!(window.CSS && CSS.supports && CSS.supports('overflow-anchor', 'auto'));
+
+  /**
+   * Hide an element without moving what you're looking at. Removing something above the viewport
+   * would pull everything below it up by its height, so scroll up by the same amount.
+   * `fresh` means it was inserted in this same frame and never painted: nothing moves, so no scroll.
+   */
+  function hideSteady(el, fresh) {
+    if (fresh || browserAnchors) { el.classList.add('gram-hidden'); return; }
+    var r = el.getBoundingClientRect();
+    el.classList.add('gram-hidden');
+    if (r.height <= 0 || r.top >= 0) return;
+    var shift = r.bottom <= 0 ? r.height : -r.top;
+    if (shift > 0) window.scrollBy(0, -shift);
+  }
+
+  function checkArticle(a, fresh) {
+    if (a.classList.contains('gram-hidden') || a.hasAttribute('data-gram-ok')) return;
+    var key = postKey(a);
+    if (key && verdicts[key] === 'hide') { hideSteady(a, fresh); return; }
+    if (unwantedReason(a)) {
+      hideSteady(a, fresh);
+      remember(key, 'hide');
+    } else if (a.querySelector('a[href]') && a.querySelector('img, video')) {
+      // Header and media are in: the verdict won't change, so skip this post from now on.
+      a.setAttribute('data-gram-ok', '');
+      remember(key, 'ok');
+    }
+  }
+
+  /**
+   * Feed posts in or around a freshly added node, mapped to whether the post itself is new
+   * (true) or was already on the page and just got more content (false).
+   */
+  function articlesIn(node, into, added) {
+    if (node.nodeType !== 1) node = node.parentElement;
+    if (!node) return;
+    var own = node.closest('article');
+    if (own) {
+      if (!into.has(own)) into.set(own, !!added && own === node);
+    } else if (node.querySelectorAll) {
+      node.querySelectorAll('article').forEach(function (a) { into.set(a, !!added); });
+    }
+  }
+
   /** Hide the self-contained block around a heading (e.g. the "Suggested for you" carousel). */
   function hideBlock(leaf, maxHeight) {
     if (!leaf || leaf.closest('.gram-hidden') || leaf.closest('article')) return;
@@ -185,7 +283,7 @@
       if (parent.getBoundingClientRect().height > maxHeight) break;
       el = parent;
     }
-    el.classList.add('gram-hidden');
+    hideSteady(el);
   }
 
   function hideNavReels(scope) {
@@ -341,6 +439,116 @@
     }
   }
 
+  // ---------------------------------------------------------------- swipe-to-next-reel viewers
+
+  // Instagram can show a sent post or reel in a viewer you swipe up through, and after some
+  // interactions (opening and closing comments, for one) it moves along without changing the
+  // address, so the routing rules never see it. Two guards that only look at the page:
+  //  1. Any vertical snap-scrolling area with video in it is a reels viewer: freeze it in place.
+  //  2. On a single post page, once one video fills the screen, no other video may take its place.
+
+  var DIALOG_SEL = '[role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+  var mainVideo = null, mainVideoSig = null, mainVideoPost = null, lastViolation = 0;
+
+  /** What a video shows, independent of the element: its poster or file, without query strings. */
+  function videoSig(v) {
+    var src = v.getAttribute('poster') || v.currentSrc || v.getAttribute('src') || '';
+    if (!src || /^blob:/.test(src)) return null;
+    return src.split('?')[0];
+  }
+
+  function snapsVertically(el) {
+    var t = getComputedStyle(el).scrollSnapType || '';
+    return /\b(y|block|both)\b/.test(t);
+  }
+
+  function scrollsVertically(el) {
+    if (el === document.documentElement || el === document.body) return el.scrollHeight > window.innerHeight + 40;
+    var o = getComputedStyle(el).overflowY;
+    return (o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 40;
+  }
+
+  function isTall(video) {
+    var r = video.getBoundingClientRect();
+    return r.height >= window.innerHeight * 0.45 && r.width >= window.innerWidth * 0.6;
+  }
+
+  function lockViewer(el) {
+    for (var i = 0; i < locked.length; i++) if (locked[i].el === el) return;
+    el.classList.add('gram-reel-lock');
+    locked.push({ el: el, top: el.scrollTop });
+  }
+
+  function findReelViewers(onPost) {
+    var videos = document.querySelectorAll('video');
+    for (var i = 0; i < videos.length; i++) {
+      var v = videos[i];
+      if (v.closest('.gram-hidden')) continue;
+      var tall = isTall(v);
+      for (var el = v.parentElement, depth = 0; el && depth < 20; el = el.parentElement, depth++) {
+        if (el.classList.contains('gram-reel-lock')) break;
+        if (!scrollsVertically(el)) continue;
+        var page = el === document.documentElement || el === document.body;
+        if (snapsVertically(el)) { if (tall) lockViewer(el); break; }
+        // Without scroll snapping, only an inner column of full-screen videos on a post page counts.
+        if (onPost && !page && tall) {
+          var count = 0;
+          el.querySelectorAll('video').forEach(function (w) { if (isTall(w)) count++; });
+          if (count >= 2) { lockViewer(el); break; }
+        }
+      }
+    }
+  }
+
+  /** The video filling most of the screen, outside popups (comments, share sheets). */
+  function dominantVideo() {
+    var best = null, bestArea = window.innerWidth * window.innerHeight * 0.35;
+    document.querySelectorAll('video').forEach(function (v) {
+      if (v.closest(DIALOG_SEL) || v.closest('.gram-hidden')) return;
+      var r = v.getBoundingClientRect();
+      var w = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
+      var h = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      var area = w > 0 && h > 0 ? w * h : 0;
+      if (area > bestArea) { best = v; bestArea = area; }
+    });
+    return best;
+  }
+
+  function guardReelViewers() {
+    if (redirecting || !document.body) return;
+    // Release locks whose viewer is gone.
+    locked = locked.filter(function (l) { return l.el.isConnected && l.el.classList.contains('gram-reel-lock'); });
+    var here = R.postId(location.pathname);
+    // Home has no swipe viewer (its reels are removed), and measuring there would only slow scrolling.
+    if (location.pathname !== '/') findReelViewers(!!here);
+    // Instagram may scroll a locked viewer itself (e.g. after comments close). Put it back.
+    locked.forEach(function (l) { if (Math.abs(l.el.scrollTop - l.top) > 2) l.el.scrollTop = l.top; });
+
+    if (!here) { mainVideo = null; mainVideoPost = null; return; }
+    if (here !== mainVideoPost) { mainVideo = null; mainVideoSig = null; mainVideoPost = here; }
+    var v = dominantVideo();
+    if (!v) return;
+    if (!mainVideo) { mainVideo = v; mainVideoSig = videoSig(v); return; }
+    if (v === mainVideo) return;
+    if (!mainVideo.isConnected) {
+      // Instagram re-rendered the viewer (closing comments does this). Same video, or a new one?
+      var sig = videoSig(v);
+      if (!sig || !mainVideoSig || sig === mainVideoSig) { mainVideo = v; mainVideoSig = sig || mainVideoSig; return; }
+      try { v.pause(); v.muted = true; } catch (e) {}
+      post({ type: 'blocked', reason: 'reel' });
+      reloadHere();
+      return;
+    }
+    // A different video took over the screen while the one you opened is still there: a swipe.
+    try { v.pause(); v.muted = true; } catch (e) {}
+    try { mainVideo.scrollIntoView({ block: 'center' }); } catch (e) {}
+    var now = Date.now();
+    if (now - lastViolation > 1500) post({ type: 'blocked', reason: 'reel' });
+    // Still on the wrong video after snapping back: reload the post you opened, on its own.
+    if (now - lastViolation < 1500 && dominantVideo() !== mainVideo) reloadHere();
+    lastViolation = now;
+  }
+
   // ---------------------------------------------------------------- page color
 
   var lastTheme = null;
@@ -367,16 +575,9 @@
   /** Clean one subtree that just appeared. Cost is proportional to what changed, not to the page. */
   function clean(root, path) {
     if (path === '/') {
-      var articles = [];
-      var own = root.closest ? root.closest('article') : null;
-      if (own) articles.push(own);
-      if (root.querySelectorAll) Array.prototype.push.apply(articles, root.querySelectorAll('article'));
-      articles.forEach(function (a) {
-        if (a.classList.contains('gram-hidden') || a.hasAttribute('data-gram-ok')) return;
-        if (unwantedReason(a)) a.classList.add('gram-hidden');
-        // Once the header and media have rendered, the verdict won't change: skip it from now on.
-        else if (a.querySelector('a[href]') && a.querySelector('img, video')) a.setAttribute('data-gram-ok', '');
-      });
+      var articles = new Map();
+      articlesIn(root, articles, false); // already painted by now
+      articles.forEach(function (fresh, a) { checkArticle(a, fresh); });
     }
     var inDirect = R.isDirect(path);
     textNodes(root, 20000, function (t, el) {
@@ -436,14 +637,20 @@
   }
 
   function onMutations(records) {
+    // Feed posts are judged right here, before the browser paints them, so an unwanted post never
+    // flashes on screen and then collapses under your finger.
+    var feed = location.pathname === '/' && !redirecting ? new Map() : null;
     for (var i = 0; i < records.length; i++) {
       var added = records[i].addedNodes;
       for (var j = 0; j < added.length; j++) {
         var node = added[j];
         if (node.nodeType === 1) dirty.push(node);
         else if (node.nodeType === 3 && node.parentElement) dirty.push(node.parentElement);
+        else continue;
+        if (feed) articlesIn(node, feed, true);
       }
     }
+    if (feed && feed.size) feed.forEach(function (fresh, a) { checkArticle(a, fresh); });
     // A huge batch (a whole new page) is cheaper to handle as one full pass.
     if (dirty.length > 300) { dirty = []; fullPassDue = true; }
     if (dirty.length || fullPassDue) schedule();
@@ -457,10 +664,26 @@
       var media = window.matchMedia('(prefers-color-scheme: dark)');
       if (media.addEventListener) media.addEventListener('change', requestFullPass);
     }
+    // Reel viewers: checked often, and right away whenever anything scrolls.
+    setInterval(guardReelViewers, 400);
+    var guardQueued = false, lastScroll = 0;
+    document.addEventListener('scroll', function (e) {
+      lastScroll = Date.now();
+      var t = e.target === document ? document.documentElement : e.target;
+      for (var i = 0; i < locked.length; i++) {
+        if (locked[i].el === t && Math.abs(t.scrollTop - locked[i].top) > 2) t.scrollTop = locked[i].top;
+      }
+      if (guardQueued) return;
+      guardQueued = true;
+      setTimeout(function () { guardQueued = false; guardReelViewers(); }, 150);
+    }, { capture: true, passive: true });
     // Stories advance on a timer without always changing the DOM much.
     setInterval(function () { if (/^\/stories\//.test(location.pathname)) skipStoryAds(); }, 500);
     // Safety net for in-place text changes, which the observer doesn't watch.
-    setInterval(function () { if (!document.hidden) requestFullPass(); }, 5000);
+    // Skipped mid-scroll: a whole-page pass then would stutter the feed under your finger.
+    setInterval(function () {
+      if (!document.hidden && Date.now() - lastScroll > 1000) requestFullPass();
+    }, 5000);
     pass();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

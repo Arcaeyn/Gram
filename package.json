@@ -3,7 +3,7 @@
   "private": true,
   "description": "Tests for Gram's injected Instagram filter scripts",
   "scripts": {
-    "test": "node Tests/rules.test.js && node Tests/filter.dom.test.js && node Tests/filter.dm.test.js && node Tests/filter.prompts.test.js",
+    "test": "node Tests/rules.test.js && node Tests/filter.dom.test.js && node Tests/filter.dm.test.js && node Tests/filter.prompts.test.js && node Tests/filter.feed.test.js && node Tests/filter.reels.test.js",
     "bench": "node Tests/filter.bench.js"
   },
   "devDependencies": {
