@@ -122,8 +122,8 @@ struct SettingsView: View {
 }
 
 enum Links {
-    static let privacy = URL(string: "https://github.com/Arcaeyn/Gram/blob/main/PRIVACY.md")!
-    static let support = URL(string: "https://github.com/Arcaeyn/Gram/issues")!
+    static let privacy = URL(string: "https://github.com/Arcaeyn/Unscroll/blob/main/PRIVACY.md")!
+    static let support = URL(string: "https://github.com/Arcaeyn/Unscroll/issues")!
     /// Instagram's own deletion flow (it forwards to Accounts Center).
     static let deleteAccount = URL(string: "https://www.instagram.com/accounts/remove/request/permanent/")!
 }

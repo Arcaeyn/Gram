@@ -23,8 +23,8 @@ What's already handled in the code, what to enter in App Store Connect, and the 
 | Name | Unscroll (don't put "Instagram" in the name or subtitle). Full listing text is in `Marketing/listing.md` |
 | Subtitle | Just your friends. Then stop. |
 | Category | Social Networking (secondary: Productivity) |
-| Privacy policy URL | https://github.com/Arcaeyn/Gram/blob/main/PRIVACY.md |
-| Support URL | https://github.com/Arcaeyn/Gram/issues |
+| Privacy policy URL | https://github.com/Arcaeyn/Unscroll/blob/main/PRIVACY.md |
+| Support URL | https://github.com/Arcaeyn/Unscroll/issues |
 | App Privacy | "Data Not Collected" |
 | Age rating | Answer **Yes** to "Unrestricted Web Access" (links open in Safari View Controller) and to user-generated content. Apple will set the rating from your answers. |
 | Price | Free |

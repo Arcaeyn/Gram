@@ -29,4 +29,4 @@ Unscroll is not directed at children. Instagram requires users to be at least 13
 
 ## Contact
 
-Questions: open an issue at https://github.com/Arcaeyn/Gram/issues
+Questions: open an issue at https://github.com/Arcaeyn/Unscroll/issues

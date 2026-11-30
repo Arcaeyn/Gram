@@ -1,6 +1,6 @@
 // Run with: node Tests/rules.test.js
-require('../Gram/Resources/rules.js');
-const R = globalThis.__gramRules;
+require('../Unscroll/Resources/rules.js');
+const R = globalThis.__unscrollRules;
 const assert = require('assert');
 
 const cfg = { followingFeed: true, allowDMReels: true, hideFeedReels: true, blockExplore: true };

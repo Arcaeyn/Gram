@@ -5,7 +5,7 @@ const path = require('path');
 const assert = require('assert');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const read = (name) => fs.readFileSync(path.join(__dirname, '../Gram/Resources', name), 'utf8');
+const read = (name) => fs.readFileSync(path.join(__dirname, '../Unscroll/Resources', name), 'utf8');
 const config = { followingFeed: false, hideSuggested: true, hideAds: true, hideFeedReels: true, allowDMReels: true, blockExplore: true, hideAppBanners: true };
 
 function load(url, body = '<main></main>') {
@@ -14,11 +14,11 @@ function load(url, body = '<main></main>') {
     url, runScripts: 'outside-only', virtualConsole: new VirtualConsole(), pretendToBeVisual: true
   });
   const { window } = dom;
-  window.webkit = { messageHandlers: { gram: { postMessage: (m) => messages.push(m) } } };
+  window.webkit = { messageHandlers: { unscroll: { postMessage: (m) => messages.push(m) } } };
   window.eval(read('rules.js'));
-  window.eval(read('filter.js').replace('__GRAM_CONFIG__', JSON.stringify(config)));
+  window.eval(read('filter.js').replace('__UNSCROLL_CONFIG__', JSON.stringify(config)));
   return { window, messages, blocked: () => messages.filter((m) => m.type === 'blocked').length,
-    held: () => window.document.documentElement.classList.contains('gram-hold') };
+    held: () => window.document.documentElement.classList.contains('unscroll-hold') };
 }
 
 const wait = (ms = 60) => new Promise((r) => setTimeout(r, ms));
@@ -70,7 +70,7 @@ const ok = (name) => { passed++; console.log('✓', name); };
     await wait();
     tap(p.window, '/p/FRIEND/comments/');
     await wait();
-    assert.equal(p.window.sessionStorage.getItem('gram.allowedReel'), 'FRIEND', 'comments keep the reel allowed');
+    assert.equal(p.window.sessionStorage.getItem('unscroll.allowedReel'), 'FRIEND', 'comments keep the reel allowed');
     back(p.window, '/reel/FRIEND/');
     await wait();
     assert.equal(p.held(), false);

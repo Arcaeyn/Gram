@@ -1,5 +1,5 @@
 {
-  "name": "gram-filter-tests",
+  "name": "unscroll-filter-tests",
   "private": true,
   "description": "Tests for Gram's injected Instagram filter scripts",
   "scripts": {

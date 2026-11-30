@@ -55,7 +55,7 @@ Upload the files in `Marketing/screenshots/6.9/` to the 6.9" iPhone slot. Upload
 | 4 | Then it’s time to go. | The lock screen after the limit |
 
 ## Icon
-`Gram/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`: 1024 × 1024, no transparency. App Store Connect takes the icon from the build, so there's nothing to upload separately.
+`Unscroll/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`: 1024 × 1024, no transparency. App Store Connect takes the icon from the build, so there's nothing to upload separately.
 
 ## Banner (product page header and search results)
 In App Store Connect, upload these under your app's creative assets (new in iOS 27):

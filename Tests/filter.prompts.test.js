@@ -5,7 +5,7 @@ const path = require('path');
 const assert = require('assert');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const read = (name) => fs.readFileSync(path.join(__dirname, '../Gram/Resources', name), 'utf8');
+const read = (name) => fs.readFileSync(path.join(__dirname, '../Unscroll/Resources', name), 'utf8');
 const config = { followingFeed: true, hideSuggested: true, hideAds: true, hideFeedReels: true, allowDMReels: true, blockExplore: true, hideAppBanners: true };
 
 function load(url, body, { visible = false } = {}) {
@@ -17,10 +17,10 @@ function load(url, body, { visible = false } = {}) {
     // jsdom has no layout; pretend everything is on screen and small.
     window.Element.prototype.getBoundingClientRect = () => ({ x: 10, y: 10, left: 10, top: 10, right: 110, bottom: 40, width: 100, height: 30 });
   }
-  window.webkit = { messageHandlers: { gram: { postMessage: (m) => messages.push(m) } } };
+  window.webkit = { messageHandlers: { unscroll: { postMessage: (m) => messages.push(m) } } };
   window.eval(read('rules.js'));
-  window.eval(read('filter.js').replace('__GRAM_CONFIG__', JSON.stringify(config)));
-  return { window, messages, $: (id) => window.document.getElementById(id), hidden: (id) => !!window.document.getElementById(id).closest('.gram-hidden') };
+  window.eval(read('filter.js').replace('__UNSCROLL_CONFIG__', JSON.stringify(config)));
+  return { window, messages, $: (id) => window.document.getElementById(id), hidden: (id) => !!window.document.getElementById(id).closest('.unscroll-hidden') };
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -87,7 +87,7 @@ const t = (name, fn) => { fn(); passed++; console.log('✓', name); };
     t('sponsored story is skipped', () => assert.equal(skips, 1));
     t('user is told', () => assert.ok(page.messages.some((m) => m.type === 'storyAd')));
     await wait(700);
-    t('cover is removed once the ad is gone', () => assert.equal(page.window.document.getElementById('gram-ad-cover'), null));
+    t('cover is removed once the ad is gone', () => assert.equal(page.window.document.getElementById('unscroll-ad-cover'), null));
     t('only one skip, so no real story is skipped', () => assert.equal(skips, 1));
   }
 
@@ -100,7 +100,7 @@ const t = (name, fn) => { fn(); passed++; console.log('✓', name); };
     await wait(700);
     t('friend stories are not skipped', () => {
       assert.equal(skips, 0);
-      assert.equal(page.window.document.getElementById('gram-ad-cover'), null);
+      assert.equal(page.window.document.getElementById('unscroll-ad-cover'), null);
     });
   }
 

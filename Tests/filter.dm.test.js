@@ -5,7 +5,7 @@ const path = require('path');
 const assert = require('assert');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const read = (name) => fs.readFileSync(path.join(__dirname, '../Gram/Resources', name), 'utf8');
+const read = (name) => fs.readFileSync(path.join(__dirname, '../Unscroll/Resources', name), 'utf8');
 const config = { followingFeed: true, hideSuggested: true, hideAds: true, hideFeedReels: true, allowDMReels: true, blockExplore: true, hideAppBanners: true };
 
 const messages = [];
@@ -13,11 +13,11 @@ const dom = new JSDOM('<!doctype html><html><head></head><body><main></main></bo
   url: 'https://www.instagram.com/direct/t/12345/', runScripts: 'outside-only', virtualConsole: new VirtualConsole()
 });
 const { window } = dom;
-window.webkit = { messageHandlers: { gram: { postMessage: (m) => messages.push(m) } } };
+window.webkit = { messageHandlers: { unscroll: { postMessage: (m) => messages.push(m) } } };
 window.eval(read('rules.js'));
-window.eval(read('filter.js').replace('__GRAM_CONFIG__', JSON.stringify(config)));
+window.eval(read('filter.js').replace('__UNSCROLL_CONFIG__', JSON.stringify(config)));
 
-const held = () => window.document.documentElement.classList.contains('gram-hold');
+const held = () => window.document.documentElement.classList.contains('unscroll-hold');
 const step = (fn, ms = 50) => new Promise((r) => setTimeout(() => { fn(); r(); }, ms));
 
 (async () => {
@@ -26,7 +26,7 @@ const step = (fn, ms = 50) => new Promise((r) => setTimeout(() => { fn(); r(); }
   });
   await step(() => {
     assert.equal(held(), false);
-    assert.equal(window.sessionStorage.getItem('gram.allowedReel'), 'FRIEND1');
+    assert.equal(window.sessionStorage.getItem('unscroll.allowedReel'), 'FRIEND1');
     assert.ok(!messages.some((m) => m.type === 'blocked'));
     console.log('✓ reel sent in a DM opens');
     window.history.pushState({}, '', '/reel/STRANGER2/');
